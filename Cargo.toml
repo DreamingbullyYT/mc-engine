@@ -1,0 +1,14 @@
+[package]
+name = "mc-engine"
+version = "0.0.1"
+edition = "2024"
+license = "UNLICENSED"
+description = "Minecraft Java Edition-compatible engine, built from scratch"
+
+[workspace]
+resolver = "3"
+members = ["."]
+
+[dependencies]
+
+[dev-dependencies]
