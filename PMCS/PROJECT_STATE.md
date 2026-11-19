@@ -29,9 +29,13 @@ Minecraft Java Edition 26.3 is the proposed baseline. Confirm version metadata, 
 - Use official game assets only from legitimate sources and do not redistribute proprietary assets.
 - API/modding work comes after vanilla functionality.
 
+## Current implementation
+- Rust project bootstrap (Cargo.toml, src/main.rs)
+- CI workflow: format, clippy, tests, build
+- Smoke test
+
 ## Next actions
-1. Establish repository conventions and CI.
+1. Validate CI on GitHub Actions.
 2. Verify target-version technical requirements and licensing constraints.
-3. Create a minimal Rust build/test scaffold.
-4. Select and validate platform/windowing and graphics technology with a prototype.
-5. Start a technical specification for vanilla parity.
+3. Select and validate platform/windowing and graphics technology with a prototype.
+4. Start a technical specification for vanilla parity
