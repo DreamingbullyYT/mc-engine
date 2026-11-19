@@ -1,0 +1,37 @@
+# PMCS — Project State
+
+## Project
+- Repository: https://github.com/DreamingbullyYT/mc-engine
+- Project name: mc-engine
+- Engine implementation: from scratch
+- Primary implementation language: Rust (initial choice; validate with a small CI prototype)
+- Target platforms: Android and desktop development/test host
+- Android-first runtime priorities, but development and initial validation happen on desktop/CI.
+
+## Current milestone
+**M0 — Definition and repository bootstrap**
+
+No engine code has been implemented.
+
+## Current objective
+Build a playable vanilla Minecraft Java Edition experience first. The custom modding API is deferred until the vanilla engine is playable and validated.
+
+## Target baseline
+Minecraft Java Edition 26.3 is the proposed baseline. Confirm version metadata, protocol/runtime requirements, and reference availability before locking this specification.
+
+## Decisions
+- Start from scratch; do not depend on Horizon or its engine architecture.
+- Study other implementations only to understand difficult systems; write our own implementation.
+- Do not copy code or create structural/conceptual clones of proprietary implementation.
+- Simplify code when it preserves all behavior, correctness, hooks (future), compatibility, and maintainability.
+- No unnecessary dependencies.
+- Build in small verified milestones; CI tests every meaningful change.
+- Use official game assets only from legitimate sources and do not redistribute proprietary assets.
+- API/modding work comes after vanilla functionality.
+
+## Next actions
+1. Establish repository conventions and CI.
+2. Verify target-version technical requirements and licensing constraints.
+3. Create a minimal Rust build/test scaffold.
+4. Select and validate platform/windowing and graphics technology with a prototype.
+5. Start a technical specification for vanilla parity.
