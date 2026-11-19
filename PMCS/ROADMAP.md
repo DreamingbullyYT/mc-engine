@@ -1,0 +1,55 @@
+# Roadmap
+
+## M0 — Project definition
+- [x] Create repository
+- [x] Establish initial project rules and PMCS
+- [ ] Confirm baseline version and reference strategy
+- [ ] Validate language/toolchain and graphics/platform prototype
+
+## M1 — Buildable skeleton
+- [ ] Rust workspace/build scaffold
+- [ ] CI compilation and unit-test workflow
+- [ ] Logging, config, error handling
+- [ ] Platform abstraction boundary
+- [ ] Minimal executable startup/shutdown
+
+## M2 — Window and rendering prototype
+- [ ] Window/input initialization on development host
+- [ ] GPU/device capability detection
+- [ ] Clear screen
+- [ ] Render triangle
+- [ ] Render textured cube
+- [ ] Camera and frame loop
+- [ ] Capture test output and document device requirements
+
+## M3 — Playable vanilla foundation
+- [ ] Asset/resource loading
+- [ ] Block and state representation
+- [ ] Chunk storage and mesh generation
+- [ ] World rendering
+- [ ] Terrain generation
+- [ ] Player movement and camera
+- [ ] Collision and interaction
+- [ ] Breaking/placing blocks
+- [ ] Basic inventory and UI
+- [ ] World save/load
+- [ ] Main menu and pause menu
+- [ ] First playable single-player world
+
+## M4 — Vanilla parity expansion
+- [ ] Complete gameplay systems
+- [ ] Entities and AI
+- [ ] Crafting and progression
+- [ ] Lighting and environmental systems
+- [ ] Redstone
+- [ ] Biomes and dimensions
+- [ ] Audio
+- [ ] Multiplayer/protocol, according to scope
+- [ ] Broad regression and parity testing
+
+## M5 — Modding API
+Deferred until the vanilla engine is playable and validated.
+- [ ] API specification
+- [ ] Hook/event/registry/override design
+- [ ] Mod lifecycle and compatibility
+- [ ] Tests and example mods
