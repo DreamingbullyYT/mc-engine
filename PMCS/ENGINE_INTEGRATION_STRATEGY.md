@@ -96,3 +96,7 @@ The MCRE world-model document describes a single mutable owner, explicit WorldEv
 
 ## Registry foundation
 Added a minimal named block registry with opaque runtime BlockId, default state mapping, duplicate/identifier validation, and tests. It is intentionally not a claim about vanilla's exact registry ordering or state IDs.
+
+
+## Parity comparison helper
+A small `src/parity.rs` utility compares floating-point observations with absolute/relative tolerance and rejects non-finite inputs or invalid tolerance. It is only a comparison primitive; verified reference fixtures and provenance are still required to claim parity.
