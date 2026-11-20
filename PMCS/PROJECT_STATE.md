@@ -113,3 +113,7 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 - Uses existing serde/std types, not MCRE's crate/dependency graph. Includes model fields, element/face metadata and texture-slot alias resolution with cycle/missing-slot detection.
 - Tests added for JSON defaults, alias resolution and errors. CI for this addition is currently pending; the first attempt failed Rust formatting only, and test formatting was corrected in subsequent commits. No green test result is claimed until latest run completes.
 - Still missing model-parent inheritance, blockstates, actual model geometry processing and GPU rendering.
+
+
+## Model parser CI correction
+- The parser's first format-clean Linux CI attempt then failed Clippy on `manual_contains` in texture-slot cycle detection. Changed to `Vec::contains`; latest commit `ae85a7621118c2d528ac95dc1b00e3eb830697ec` is pending full Linux/Android CI.
