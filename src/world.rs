@@ -56,19 +56,13 @@ pub enum BlockLookup {
     Known(BlockStateId),
 }
 
-#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
-struct SectionBlockKey {
-    section_y: i32,
-    index: u16,
-}
-
 #[derive(Debug)]
-struct Chunk {
+struct ChunkSection {
     default_state: BlockStateId,
-    overrides: HashMap<SectionBlockKey, BlockStateId>,
+    overrides: HashMap<u16, BlockStateId>,
 }
 
-impl Chunk {
+impl ChunkSection {
     fn new(default_state: BlockStateId) -> Self {
         Self {
             default_state,
@@ -76,33 +70,75 @@ impl Chunk {
         }
     }
 
-    fn get(&self, pos: BlockPos) -> BlockStateId {
-        let key = key_for(pos);
+    fn get(&self, index: u16) -> BlockStateId {
         self.overrides
-            .get(&key)
+            .get(&index)
             .copied()
             .unwrap_or(self.default_state)
     }
 
-    fn set(&mut self, pos: BlockPos, state: BlockStateId) {
-        let key = key_for(pos);
+    fn set(&mut self, index: u16, state: BlockStateId) {
         if state == self.default_state {
-            self.overrides.remove(&key);
+            self.overrides.remove(&index);
         } else {
-            self.overrides.insert(key, state);
+            self.overrides.insert(index, state);
+        }
+    }
+
+    fn is_empty(&self) -> bool {
+        self.overrides.is_empty()
+    }
+}
+
+#[derive(Debug)]
+struct Chunk {
+    default_state: BlockStateId,
+    sections: HashMap<i32, ChunkSection>,
+}
+
+impl Chunk {
+    fn new(default_state: BlockStateId) -> Self {
+        Self {
+            default_state,
+            sections: HashMap::new(),
+        }
+    }
+
+    fn get(&self, pos: BlockPos) -> BlockStateId {
+        let (section_y, index) = section_key(pos);
+        self.sections
+            .get(&section_y)
+            .map(|section| section.get(index))
+            .unwrap_or(self.default_state)
+    }
+
+    fn set(&mut self, pos: BlockPos, state: BlockStateId) {
+        let (section_y, index) = section_key(pos);
+        if state == self.default_state {
+            let should_remove = if let Some(section) = self.sections.get_mut(&section_y) {
+                section.set(index, state);
+                section.is_empty()
+            } else {
+                false
+            };
+            if should_remove {
+                self.sections.remove(&section_y);
+            }
+        } else {
+            self.sections
+                .entry(section_y)
+                .or_insert_with(|| ChunkSection::new(self.default_state))
+                .set(index, state);
         }
     }
 }
 
-fn key_for(pos: BlockPos) -> SectionBlockKey {
+fn section_key(pos: BlockPos) -> (i32, u16) {
     let local_y = pos.y.rem_euclid(16) as u16;
-    // Internal dense section ordering: Y-major, then Z, then X.
-    // This is not yet validated against vanilla serialization.
+    // Internal section index: Y-major, then Z, then X. This is not validated
+    // against vanilla serialization or its packed palette format.
     let index = (local_y << 8) | ((pos.local_z() as u16) << 4) | pos.local_x() as u16;
-    SectionBlockKey {
-        section_y: pos.y.div_euclid(16),
-        index,
-    }
+    (pos.y.div_euclid(16), index)
 }
 
 #[derive(Debug, Default)]
@@ -243,6 +279,33 @@ mod tests {
             state: DEFAULT,
         });
         assert_eq!(world.get_block(pos), BlockLookup::Known(DEFAULT));
+    }
+
+    #[test]
+    fn block_overrides_are_isolated_between_vertical_sections() {
+        let mut world = World::new();
+        world.apply(WorldEvent::ChunkLoaded {
+            position: ChunkPos::new(0, 0),
+            default_state: DEFAULT,
+        });
+
+        let lower = BlockPos::new(3, -17, 4);
+        let upper = BlockPos::new(3, -1, 4);
+        world.apply(WorldEvent::BlockSet {
+            position: lower,
+            state: DIRT,
+        });
+        world.apply(WorldEvent::BlockSet {
+            position: upper,
+            state: STONE,
+        });
+
+        assert_eq!(world.get_block(lower), BlockLookup::Known(DIRT));
+        assert_eq!(world.get_block(upper), BlockLookup::Known(STONE));
+        assert_eq!(
+            world.get_block(BlockPos::new(3, -33, 4)),
+            BlockLookup::Known(DEFAULT)
+        );
     }
 
     #[test]
