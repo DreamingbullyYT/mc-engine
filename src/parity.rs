@@ -15,10 +15,7 @@ impl Tolerance {
     };
 
     pub const fn new(absolute: f64, relative: f64) -> Self {
-        Self {
-            absolute,
-            relative,
-        }
+        Self { absolute, relative }
     }
 }
 
