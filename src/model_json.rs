@@ -72,7 +72,10 @@ pub fn resolve_texture<'a>(
             return Err(TextureResolveError::Cycle(slot.to_owned()));
         }
         seen.push(slot);
-        current = model\n            .textures\n            .get(slot)\n            .ok_or_else(|| TextureResolveError::MissingSlot(slot.to_owned()))?;
+        current = model
+            .textures
+            .get(slot)
+            .ok_or_else(|| TextureResolveError::MissingSlot(slot.to_owned()))?;
     }
     if current.is_empty() || current.starts_with('#') {
         return Err(TextureResolveError::InvalidValue(current.to_owned()));
@@ -132,6 +135,9 @@ mod tests {
     #[test]
     fn missing_texture_slot_is_reported() {
         let model: BlockModelJson = serde_json::from_str("{}").unwrap();
-        assert_eq!(\n            resolve_texture(&model, "#missing"),\n            Err(TextureResolveError::MissingSlot("missing".into()))\n        );
+        assert_eq!(
+            resolve_texture(&model, "#missing"),
+            Err(TextureResolveError::MissingSlot("missing".into()))
+        );
     }
 }
