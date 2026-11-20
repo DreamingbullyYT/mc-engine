@@ -178,5 +178,4 @@ mod tests {
         assert_eq!(find("bottom_slab"), "0,0,0,1,0.5,1");
         assert_eq!(find("two_box_stair_test"), "0,0,0,1,0.5,1;0,0.5,0.5,1,1,1");
     }
-
 }
