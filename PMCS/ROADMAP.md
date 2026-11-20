@@ -9,20 +9,23 @@
 - [ ] Validate language/toolchain and graphics/platform prototype (draft in PMCS/TECHNICAL_BASELINE.md)
 
 ## M1 — Buildable skeleton
-- [ ] Rust workspace/build scaffold
+- [x] Rust workspace/build scaffold
 - [x] CI compilation and unit-test workflow
 - [ ] Logging, config, error handling
-- [ ] Platform abstraction boundary
+- [x] Platform abstraction boundary
 - [x] Minimal desktop executable startup/shutdown
 
 ## M2 — Window and rendering prototype
-- [ ] Window/input initialization on development host
-- [x] GPU/device capability detection (Vulkan adapter/device prototype; CI verification pending)
-- [ ] Clear screen
+- [x] Window/input initialization on development host (desktop lifecycle prototype)
+- [x] GPU/device capability detection (Vulkan adapter/device prototype; latest CI fix pending validation)
+- [ ] Connect window to Vulkan surface
+- [ ] Configure swapchain and clear screen
 - [ ] Render triangle
+- [ ] Handle resize and surface recreation
 - [ ] Render textured cube
 - [ ] Camera and frame loop
 - [ ] Capture test output and document device requirements
+- [ ] Android runtime lifecycle test (suspend/resume and surface recreation)
 
 ## M3 — Playable vanilla foundation
 - [ ] Asset/resource loading
