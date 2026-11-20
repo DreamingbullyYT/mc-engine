@@ -61,13 +61,52 @@ impl From<io::Error> for ResourceError {
     fn from(value: io::Error) -> Self { Self::Io(value) }
 }
 
-#[derive(Debug, Deserialize)]
-pub struct AssetIndex { objects: std::collections::HashMap<String, AssetObject> }
+/// Asset-index metadata embedded in official version manifests.
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
-pub struct AssetObject { pub hash: String, pub size: u64 }
+pub struct AssetIndexMetadata {
+    pub id: String,
+    pub url: String,
+    pub sha1: String,
+    pub size: Option<u64>,
+    #[serde(rename = "totalSize")]
+    pub total_size: Option<u64>,
+}
+
+/// Official version-manifest entries contain the index descriptor under this field.
+#[derive(Debug, Deserialize)]
+pub struct VersionAssets {
+    #[serde(rename = "assetIndex")]
+    pub asset_index: AssetIndexMetadata,
+}
+impl VersionAssets {
+    pub fn parse(version_json: &str) -> Result<Self, ResourceError> {
+        serde_json::from_str(version_json).map_err(|e| ResourceError::InvalidIndex(e.to_string()))
+    }
+}
+
+/// Asset-index object table. Logical keys map to SHA-1-addressed files.
+#[derive(Debug, Deserialize)]
+pub struct AssetIndex {
+    objects: std::collections::HashMap<String, AssetObject>,
+}
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct AssetObject {
+    pub hash: String,
+    pub size: u64,
+}
 impl AssetIndex {
     pub fn parse(json: &str) -> Result<Self, ResourceError> {
         serde_json::from_str(json).map_err(|e| ResourceError::InvalidIndex(e.to_string()))
+    }
+    pub fn parse_verified(json: &str, expected_sha1: &str) -> Result<Self, ResourceError> {
+        if expected_sha1.len() != 40 || !expected_sha1.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return Err(ResourceError::InvalidIndex("invalid expected index SHA-1".into()));
+        }
+        let actual = format!("{:x}", Sha1::digest(json.as_bytes()));
+        if actual != expected_sha1.to_ascii_lowercase() {
+            return Err(ResourceError::InvalidIndex("asset index SHA-1 mismatch".into()));
+        }
+        Self::parse(json)
     }
     pub fn object(&self, key: &str) -> Option<&AssetObject> { self.objects.get(key) }
     pub fn len(&self) -> usize { self.objects.len() }
@@ -187,6 +226,20 @@ mod tests {
         let mut manager = AssetManager::new();
         manager.add_root(root.0.clone());
         assert!(matches!(manager.read_indexed(&index, "key"), Err(ResourceError::InvalidIndex(_))));
+    }
+
+    #[test]
+    fn parses_version_manifest_asset_index_descriptor() {
+        let version = VersionAssets::parse(r#"{"assetIndex":{"id":"26","url":"https://example.invalid/index.json","sha1":"aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d","size":10,"totalSize":20}}"#).unwrap();
+        assert_eq!(version.asset_index.id, "26");
+        assert_eq!(version.asset_index.total_size, Some(20));
+    }
+    #[test]
+    fn verifies_asset_index_json_digest() {
+        let json = r#"{"objects":{}}"#;
+        let digest = format!("{:x}", Sha1::digest(json.as_bytes()));
+        assert!(AssetIndex::parse_verified(json, &digest).is_ok());
+        assert!(matches!(AssetIndex::parse_verified(json, "0000000000000000000000000000000000000000"), Err(ResourceError::InvalidIndex(_))));
     }
     #[test]
     fn malformed_json_index_fails() {
