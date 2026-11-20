@@ -130,7 +130,7 @@ impl ChunkSection {
         let SectionStorage::Sparse(overrides) = &self.storage else {
             return;
         };
-        let mut states = Box::new([self.default_state; SECTION_VOLUME]);
+        let mut states = [self.default_state; SECTION_VOLUME];
         for (&index, &state) in overrides {
             states[index as usize] = state;
         }
