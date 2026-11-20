@@ -72,6 +72,7 @@ struct ChunkSection {
     default_state: BlockStateId,
     storage: SectionStorage,
     non_default_count: usize,
+    generation: u64,
 }
 
 impl ChunkSection {
@@ -80,6 +81,7 @@ impl ChunkSection {
             default_state,
             storage: SectionStorage::Sparse(HashMap::new()),
             non_default_count: 0,
+            generation: 0,
         }
     }
 
@@ -97,6 +99,7 @@ impl ChunkSection {
         if old == state {
             return;
         }
+        self.generation = self.generation.wrapping_add(1);
 
         if old == self.default_state {
             self.non_default_count += 1;
@@ -174,6 +177,7 @@ pub struct BlockSectionSnapshot {
     default_state: BlockStateId,
     storage: SectionStorage,
     non_default_count: usize,
+    generation: u64,
 }
 
 impl BlockSectionSnapshot {
@@ -182,6 +186,7 @@ impl BlockSectionSnapshot {
             default_state: section.default_state,
             storage: section.storage.clone(),
             non_default_count: section.non_default_count,
+            generation: section.generation,
         }
     }
 
@@ -190,6 +195,7 @@ impl BlockSectionSnapshot {
             default_state,
             storage: SectionStorage::Sparse(HashMap::new()),
             non_default_count: 0,
+            generation: 0,
         }
     }
 
@@ -239,6 +245,11 @@ impl BlockSectionSnapshot {
 
     pub const fn non_default_count(&self) -> usize {
         self.non_default_count
+    }
+
+    /// Monotonically changing section version (wrapping at `u64::MAX`).
+    pub const fn generation(&self) -> u64 {
+        self.generation
     }
 }
 
@@ -446,6 +457,7 @@ mod tests {
         let snapshot = world.section_snapshot(chunk, section_y).unwrap();
         assert_eq!(snapshot.default_state(), DEFAULT);
         assert_eq!(snapshot.non_default_count(), 1);
+        assert_eq!(snapshot.generation(), 1);
         assert_eq!(snapshot.get_local(15, 15, 1), Some(STONE));
         assert_eq!(snapshot.get_local(0, 0, 0), Some(DEFAULT));
         assert_eq!(snapshot.get_local(16, 0, 0), None);
@@ -460,6 +472,9 @@ mod tests {
             position: pos,
             state: DIRT,
         });
+        let newer = world.section_snapshot(chunk, section_y).unwrap();
+        assert_eq!(newer.generation(), 2);
+        assert_eq!(snapshot.generation(), 1);
         assert_eq!(snapshot.get_local(15, 15, 1), Some(STONE));
         assert_eq!(world.get_block(pos), BlockLookup::Known(DIRT));
     }
