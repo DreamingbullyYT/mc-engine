@@ -6,20 +6,51 @@ use wgpu::{
 };
 use winit::window::Window;
 
-const TRIANGLE_SHADER: &str = r#"
+const CUBE_SHADER: &str = r#"
+struct VertexOutput {
+    @builtin(position) position: vec4<f32>,
+    @location(0) color: vec3<f32>,
+};
+
 @vertex
-fn vs_main(@builtin(vertex_index) index: u32) -> @builtin(position) vec4<f32> {
-    var positions = array<vec2<f32>, 3>(
-        vec2<f32>(0.0, 0.65),
-        vec2<f32>(-0.6, -0.45),
-        vec2<f32>(0.6, -0.45)
+fn vs_main(@builtin(vertex_index) index: u32) -> VertexOutput {
+    var positions = array<vec3<f32>, 36>(
+        // Front
+        vec3<f32>(-0.5,-0.5,0.25), vec3<f32>(0.5,-0.5,0.25), vec3<f32>(0.5,0.5,0.25),
+        vec3<f32>(-0.5,-0.5,0.25), vec3<f32>(0.5,0.5,0.25), vec3<f32>(-0.5,0.5,0.25),
+        // Back
+        vec3<f32>(0.5,-0.5,0.75), vec3<f32>(-0.5,-0.5,0.75), vec3<f32>(-0.5,0.5,0.75),
+        vec3<f32>(0.5,-0.5,0.75), vec3<f32>(-0.5,0.5,0.75), vec3<f32>(0.5,0.5,0.75),
+        // Left
+        vec3<f32>(-0.5,-0.5,0.25), vec3<f32>(-0.5,-0.5,0.75), vec3<f32>(-0.5,0.5,0.75),
+        vec3<f32>(-0.5,-0.5,0.25), vec3<f32>(-0.5,0.5,0.75), vec3<f32>(-0.5,0.5,0.25),
+        // Right
+        vec3<f32>(0.5,-0.5,0.75), vec3<f32>(0.5,-0.5,0.25), vec3<f32>(0.5,0.5,0.25),
+        vec3<f32>(0.5,-0.5,0.75), vec3<f32>(0.5,0.5,0.25), vec3<f32>(0.5,0.5,0.75),
+        // Top
+        vec3<f32>(-0.5,0.5,0.25), vec3<f32>(0.5,0.5,0.25), vec3<f32>(0.5,0.5,0.75),
+        vec3<f32>(-0.5,0.5,0.25), vec3<f32>(0.5,0.5,0.75), vec3<f32>(-0.5,0.5,0.75),
+        // Bottom
+        vec3<f32>(-0.5,-0.5,0.75), vec3<f32>(0.5,-0.5,0.75), vec3<f32>(0.5,-0.5,0.25),
+        vec3<f32>(-0.5,-0.5,0.75), vec3<f32>(0.5,-0.5,0.25), vec3<f32>(-0.5,-0.5,0.25)
     );
-    return vec4<f32>(positions[index], 0.0, 1.0);
+    var face_colors = array<vec3<f32>, 6>(
+        vec3<f32>(0.35,0.75,0.95),
+        vec3<f32>(0.25,0.55,0.75),
+        vec3<f32>(0.25,0.65,0.45),
+        vec3<f32>(0.85,0.35,0.25),
+        vec3<f32>(0.9,0.8,0.35),
+        vec3<f32>(0.5,0.4,0.3)
+    );
+    var output: VertexOutput;
+    output.position = vec4<f32>(positions[index], 1.0);
+    output.color = face_colors[index / 6u];
+    return output;
 }
 
 @fragment
-fn fs_main() -> @location(0) vec4<f32> {
-    return vec4<f32>(0.25, 0.75, 0.95, 1.0);
+fn fs_main(input: VertexOutput) -> @location(0) vec4<f32> {
+    return vec4<f32>(input.color, 1.0);
 }
 "#;
 
@@ -28,7 +59,8 @@ pub struct Renderer {
     device: wgpu::Device,
     queue: wgpu::Queue,
     config: SurfaceConfiguration,
-    triangle_pipeline: wgpu::RenderPipeline,
+    depth_view: wgpu::TextureView,
+    cube_pipeline: wgpu::RenderPipeline,
 }
 
 impl Renderer {
@@ -74,16 +106,16 @@ impl Renderer {
         surface.configure(&device, &config);
 
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("mc-engine triangle shader"),
-            source: wgpu::ShaderSource::Wgsl(TRIANGLE_SHADER.into()),
+            label: Some("mc-engine cube shader"),
+            source: wgpu::ShaderSource::Wgsl(CUBE_SHADER.into()),
         });
         let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("mc-engine triangle pipeline layout"),
+            label: Some("mc-engine cube pipeline layout"),
             bind_group_layouts: &[],
             immediate_size: 0,
         });
-        let triangle_pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-            label: Some("mc-engine triangle pipeline"),
+        let cube_pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("mc-engine cube pipeline"),
             layout: Some(&pipeline_layout),
             vertex: wgpu::VertexState {
                 module: &shader,
@@ -93,9 +125,16 @@ impl Renderer {
             },
             primitive: wgpu::PrimitiveState {
                 topology: wgpu::PrimitiveTopology::TriangleList,
+                cull_mode: None,
                 ..Default::default()
             },
-            depth_stencil: None,
+            depth_stencil: Some(wgpu::DepthStencilState {
+                format: wgpu::TextureFormat::Depth24Plus,
+                depth_write_enabled: true,
+                depth_compare: wgpu::CompareFunction::Less,
+                stencil: Default::default(),
+                bias: Default::default(),
+            }),
             multisample: Default::default(),
             fragment: Some(wgpu::FragmentState {
                 module: &shader,
@@ -111,15 +150,35 @@ impl Renderer {
             cache: None,
         });
 
-        println!("renderer: surface configured {}x{}", width, height);
-        println!("renderer: triangle pipeline ready");
+        let depth_view = Self::create_depth_view(&device, width, height);
+        println!("renderer: surface configured {width}x{height}");
+        println!("renderer: depth buffer + cube pipeline ready");
         Ok(Self {
             surface,
             device,
             queue,
             config,
-            triangle_pipeline,
+            depth_view,
+            cube_pipeline,
         })
+    }
+
+    fn create_depth_view(device: &wgpu::Device, width: u32, height: u32) -> wgpu::TextureView {
+        let texture = device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("mc-engine depth buffer"),
+            size: wgpu::Extent3d {
+                width,
+                height,
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: wgpu::TextureFormat::Depth24Plus,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+            view_formats: &[],
+        });
+        texture.create_view(&wgpu::TextureViewDescriptor::default())
     }
 
     pub fn resize(&mut self, width: u32, height: u32) {
@@ -129,6 +188,7 @@ impl Renderer {
         self.config.width = width;
         self.config.height = height;
         self.surface.configure(&self.device, &self.config);
+        self.depth_view = Self::create_depth_view(&self.device, width, height);
     }
 
     pub fn render(&mut self) -> Result<(), Box<dyn std::error::Error>> {
@@ -156,7 +216,7 @@ impl Renderer {
             });
         {
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("triangle pass"),
+                label: Some("cube pass"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                     view: &view,
                     resolve_target: None,
@@ -171,13 +231,20 @@ impl Renderer {
                         store: wgpu::StoreOp::Store,
                     },
                 })],
-                depth_stencil_attachment: None,
+                depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
+                    view: &self.depth_view,
+                    depth_ops: Some(wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(1.0),
+                        store: wgpu::StoreOp::Discard,
+                    }),
+                    stencil_ops: None,
+                }),
                 occlusion_query_set: None,
                 timestamp_writes: None,
                 multiview_mask: None,
             });
-            pass.set_pipeline(&self.triangle_pipeline);
-            pass.draw(0..3, 0..1);
+            pass.set_pipeline(&self.cube_pipeline);
+            pass.draw(0..36, 0..1);
         }
         self.queue.submit(std::iter::once(encoder.finish()));
         self.queue.present(frame);
