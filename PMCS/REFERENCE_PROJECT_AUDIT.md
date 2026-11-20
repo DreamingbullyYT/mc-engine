@@ -99,3 +99,28 @@ A fork or derivative is not a separate independent source of ideas. RustCraftMC'
 
 ### Provenance update
 As of this review, no external engine source has been copied into mc-engine. These are concrete audited reuse candidates; the next integration work should proceed from source-level adaptation rather than scratch-only implementation.
+
+
+## Reuse-first source audit — chunk storage / resource loading (2026-11-20)
+
+### PommeMC/Client
+- Repository: https://github.com/PommeMC/Client
+- Audited revision: `b262c8a38b268214474b05f93cc702217afba502` (master at audit time).
+- License reported by GitHub: GPL-3.0. License file present.
+- Relevant modules inspected: `pomme-client/src/world/chunk.rs`, `pomme-client/src/renderer/chunk/mesher.rs`, `mesh_source.rs`, `mesh_columns.rs`.
+- Strengths: palette-based section storage, explicit chunk/section ownership, meshing jobs separated from mesh-source/resource assets, generation/incarnation tracking for stale jobs, dirty section tracking and neighbor gating.
+- Reuse decision: no source code imported in this milestone. GPL code may be privately modified for this private project, but importing it would impose GPL obligations on any future distribution of a combined derivative. Avoid direct copying until the user explicitly chooses a GPL-compatible release policy; independently implement small components or keep the project private and preserve a full provenance/notice record if exact code is later imported.
+
+### mcre-engine/mcre
+- Repository: https://github.com/mcre-engine/mcre
+- Audited revision: `25eea2355d51775278a5dec4492e33edcf82eb94` (main at audit time).
+- License reported by GitHub: MIT; repository contains LICENSE.
+- Inspected resource-pack modules: `mcre_resource_pack/src/pack_meta.rs`, `pack.rs`, `blockstates.rs`, `models.rs`, `resolve.rs`, `lookup.rs`; filesystem path abstraction and assets IDs.
+- Strengths: clear load/merge/resolve/bake stages, platform-neutral filesystem interface, typed asset IDs, model-parent resolution, interned texture strings.
+- Reuse decision: valuable candidate for resource-pack/model pipeline. No source copied yet; current engine has no resource-pack format/model pipeline, and importing the entire crate would pull a large dependency graph and Minecraft-version data assumptions. Next audit should identify the smallest MIT-licensed, dependency-light module to adapt once the client has chunk mesh input contracts.
+
+### Current implementation change: adaptive section storage
+- Added sparse/dense section storage in `src/world.rs`: sparse HashMap for up to 64 non-default states; promotes to a contiguous 4096-entry section when occupancy exceeds 64; demotes when occupancy falls back to 64 or fewer; empty sections are removed.
+- This is an independently implemented hybrid design, not copied from either reference. It borrows the general performance goal of compact section storage, but is **not vanilla paletted-container parity** and does not use Minecraft's bit-packed palette format.
+- Regression tests cover promotion, reads through dense storage, demotion, default-state restoration, and empty-section reclamation.
+- Rationale: keep low-occupancy edit workloads sparse while providing contiguous, predictable reads for denser sections. The threshold is provisional and requires profiling before claiming performance improvement.
