@@ -54,6 +54,18 @@ mod tests {
     use super::*;
 
     #[test]
+    #[should_panic(expected = "AABB min must not exceed max")]
+    fn constructor_rejects_nan_bounds() {
+        Aabb::new([f64::NAN, 0.0, 0.0], [1.0, 1.0, 1.0]);
+    }
+
+    #[test]
+    #[should_panic(expected = "AABB min must not exceed max")]
+    fn constructor_rejects_reversed_bounds() {
+        Aabb::new([1.0, 0.0, 0.0], [0.0, 1.0, 1.0]);
+    }
+
+    #[test]
     fn touching_faces_do_not_overlap_but_positive_overlap_does() {
         let unit = Aabb::new([0.0, 0.0, 0.0], [1.0, 1.0, 1.0]);
         assert!(!unit.intersects(Aabb::new([1.0, 0.0, 0.0], [2.0, 1.0, 1.0])));
