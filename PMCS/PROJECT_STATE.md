@@ -5,7 +5,7 @@
 - Implementation: Rust, from scratch; Android-first with desktop/CI validation.
 
 ## Current milestone
-**M2 — Vulkan rendering prototype.** Desktop Vulkan lifecycle, surface/swapchain, clear pass, triangle, and depth-tested colored cube are in source. Linux and Android ARM64 compile checks are green on commit `78da7ce`. Generic AABB geometry, voxel DDA traversal, local multi-box collision shapes, and a generic swept-AABB movement resolver are implemented and tested. These are geometry foundations only: vanilla block-state mappings, obstacle collection, entity movement ordering and player behavior remain unverified.
+**M2 — Client title-menu boot prototype.** Desktop Vulkan lifecycle and a textured fullscreen UI pipeline now render an original software-rasterized title/menu canvas. Linux and Android ARM64 compile checks are green on commit `78da7ce`. Generic AABB geometry, voxel DDA traversal, local multi-box collision shapes, and a generic swept-AABB movement resolver are implemented and tested. These are geometry foundations only: vanilla block-state mappings, obstacle collection, entity movement ordering and player behavior remain unverified.
 
 ## Project use
 - Private personal-use project; the user does not intend to share or distribute it. Prioritize their own Android/Linux workflows rather than public release requirements. Third-party license and provenance checks remain mandatory before code reuse.
@@ -31,7 +31,7 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 - Rust bootstrap, desktop lifecycle, platform boundary.
 - CI run 44720472026 on commit `78da7ce9257fd6c1149be8ee74f2e1bdbb63128b`: Linux **success** (format, Clippy, tests, build), Android ARM64 **success** (compile check).
 - Public foundations: AABB, world coordinates, event-driven sparse chunk world, named block registry, float parity comparison helper.
-- Vulkan adapter/device, window surface/swapchain, clear and resize configuration.
+- Vulkan adapter/device, window surface/swapchain, and resizable texture-based UI rendering.
 - Triangle shader/draw and depth-tested cube are source-implemented; device-level runtime tests still pending.
 - Ray/AABB math and voxel traversal: implemented with tests; vanilla reach/selection rules are not reference-validated yet.
 - Generic collision shapes: empty/full/multi-box local shapes, world translation, overlap query, and tests are implemented; state mappings and vanilla collision behavior remain unverified.
@@ -42,6 +42,7 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 - Reference strengths and behavior-preserving optimization rules are documented in PMCS; no external engine source has been copied.
 
 ## Latest CI verification
+- Latest existing CI run `44739220179` on `c07e3f8`: Linux and Android ARM64 jobs **success**. The collision-shape constructor test correction passed CI. New menu/render commits are not yet validated.
 - Added bounds tests for negative and infinite collision-shape coordinates in commit `322d3f0dda5d69a0374ddb6c289420aa77447050`. CI exposed that `Aabb::new` rejects NaN at construction (panic), so the invalid shape-level NaN test was removed in `049e41faa558ad49ccbafd507e42d7c444827b2c`. Added dedicated constructor regression tests for NaN and reversed bounds in `3b8657519c8d7d31cf2cd123ae8fd0199606c7a3`.
 
 - CI run `44738973072` on `6569b57` Linux tests failed: 55 passed, 1 failed because the NaN AABB test triggered `Aabb::new`'s constructor assertion. Removed the unreachable shape-level NaN test in `049e41faa558ad49ccbafd507e42d7c444827b2c`, then added explicit AABB constructor regression tests in `3b8657519c8d7d31cf2cd123ae8fd0199606c7a3`. CI pending on latest.
@@ -51,9 +52,9 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 - Reference validation workflow run `44736991238` successfully downloaded and verified official Minecraft 26.3 metadata/client and inspected it. Asset download was skipped (optional); this is reference-validation infrastructure, not gameplay parity proof.
 
 ## Next
-1. Verify CI for collision-shape bounds tests commit `322d3f0dda5d69a0374ddb6c289420aa77447050` (also includes the formatting fix).
-2. Capture actual Minecraft 26.3 collision-shape observations using a controlled reference method; keep state strings, version and provenance with fixtures. Do not mistake synthetic vectors for parity.
-3. Implement a fixture runner that compares canonicalized box sets against captured vanilla observations, with explicit tolerances and edge cases.
+1. Run CI for new menu/rasterizer/Vulkan texture pipeline and fix compile/runtime issues.
+2. Finish menu polish and establish a bootable desktop artifact/runtime smoke test; menu actions remain placeholders. Do not mistake synthetic vectors for parity.
+3. Capture actual Minecraft 26.3 collision-shape observations and build the fixture comparison runner.
 4. Define loaded/unloaded chunk edge policy and validate it against reference behavior.
 5. Integrate player movement only after axis order, step-height, border and unloaded-chunk behavior are validated.
 6. Profile Android/Linux and remove duplicated code only when tests prove behavior unchanged.
