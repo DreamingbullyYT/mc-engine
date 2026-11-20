@@ -697,8 +697,8 @@ mod tests {
             height: 1,
             rgba: vec![200, 100, 50, 255],
         };
-        let pixels = menu.draw_with_background(8, 4, Some(&image));
-        assert_eq!(pixels.len(), 8 * 4 * 4);
+        let pixels = menu.draw_with_background(960, 540, Some(&image));
+        assert_eq!(pixels.len(), 960 * 540 * 4);
         assert_eq!(&pixels[0..4], &[133, 66, 33, 255]);
     }
 
