@@ -1,7 +1,7 @@
-mod aabb;
+pub mod aabb;
 mod platform;
 mod renderer;
-mod world_coords;
+pub mod world_coords;
 
 fn main() {
     #[cfg(not(target_os = "android"))]
