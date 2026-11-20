@@ -56,37 +56,112 @@ pub enum BlockLookup {
     Known(BlockStateId),
 }
 
+const SECTION_VOLUME: usize = 16 * 16 * 16;
+const SPARSE_TO_DENSE_THRESHOLD: usize = 64;
+
+/// Section storage adapts to occupancy: sparse edits stay in a small map,
+/// while dense sections use one contiguous state array for cache-friendly reads.
+#[derive(Debug)]
+enum SectionStorage {
+    Sparse(HashMap<u16, BlockStateId>),
+    Dense(Box<[BlockStateId; SECTION_VOLUME]>),
+}
+
 #[derive(Debug)]
 struct ChunkSection {
     default_state: BlockStateId,
-    overrides: HashMap<u16, BlockStateId>,
+    storage: SectionStorage,
+    non_default_count: usize,
 }
 
 impl ChunkSection {
     fn new(default_state: BlockStateId) -> Self {
         Self {
             default_state,
-            overrides: HashMap::new(),
+            storage: SectionStorage::Sparse(HashMap::new()),
+            non_default_count: 0,
         }
     }
 
     fn get(&self, index: u16) -> BlockStateId {
-        self.overrides
-            .get(&index)
-            .copied()
-            .unwrap_or(self.default_state)
-    }
-
-    fn set(&mut self, index: u16, state: BlockStateId) {
-        if state == self.default_state {
-            self.overrides.remove(&index);
-        } else {
-            self.overrides.insert(index, state);
+        match &self.storage {
+            SectionStorage::Sparse(overrides) => overrides
+                .get(&index)
+                .copied()
+                .unwrap_or(self.default_state),
+            SectionStorage::Dense(states) => states[index as usize],
         }
     }
 
+    fn set(&mut self, index: u16, state: BlockStateId) {
+        let old = self.get(index);
+        if old == state {
+            return;
+        }
+
+        if old == self.default_state {
+            self.non_default_count += 1;
+        } else if state == self.default_state {
+            self.non_default_count -= 1;
+        }
+
+        match &mut self.storage {
+            SectionStorage::Sparse(overrides) => {
+                if state == self.default_state {
+                    overrides.remove(&index);
+                } else {
+                    overrides.insert(index, state);
+                }
+            }
+            SectionStorage::Dense(states) => states[index as usize] = state,
+        }
+
+        if matches!(self.storage, SectionStorage::Sparse(_))
+            && self.non_default_count > SPARSE_TO_DENSE_THRESHOLD
+        {
+            self.promote_to_dense();
+        } else if matches!(self.storage, SectionStorage::Dense(_))
+            && self.non_default_count <= SPARSE_TO_DENSE_THRESHOLD
+        {
+            self.demote_to_sparse();
+        }
+    }
+
+    fn promote_to_dense(&mut self) {
+        let SectionStorage::Sparse(overrides) = &self.storage else {
+            return;
+        };
+        let mut states = Box::new([self.default_state; SECTION_VOLUME]);
+        for (&index, &state) in overrides {
+            states[index as usize] = state;
+        }
+        self.storage = SectionStorage::Dense(states);
+    }
+
+    fn demote_to_sparse(&mut self) {
+        let SectionStorage::Dense(states) = &self.storage else {
+            return;
+        };
+        let overrides = states
+            .iter()
+            .enumerate()
+            .filter_map(|(index, &state)| (state != self.default_state).then_some((index as u16, state)))
+            .collect();
+        self.storage = SectionStorage::Sparse(overrides);
+    }
+
     fn is_empty(&self) -> bool {
-        self.overrides.is_empty()
+        self.non_default_count == 0
+    }
+
+    #[cfg(test)]
+    fn is_dense(&self) -> bool {
+        matches!(self.storage, SectionStorage::Dense(_))
+    }
+
+    #[cfg(test)]
+    fn override_count(&self) -> usize {
+        self.non_default_count
     }
 }
 
@@ -223,6 +298,40 @@ mod tests {
     const DEFAULT: BlockStateId = BlockStateId(1);
     const STONE: BlockStateId = BlockStateId(42);
     const DIRT: BlockStateId = BlockStateId(7);
+
+    #[test]
+    fn section_storage_promotes_after_sparse_threshold_and_reads_dense_data() {
+        let mut section = ChunkSection::new(DEFAULT);
+        for i in 0..=SPARSE_TO_DENSE_THRESHOLD {
+            section.set(i as u16, STONE);
+        }
+        assert!(section.is_dense());
+        assert_eq!(section.override_count(), SPARSE_TO_DENSE_THRESHOLD + 1);
+        for i in 0..=SPARSE_TO_DENSE_THRESHOLD {
+            assert_eq!(section.get(i as u16), STONE);
+        }
+        assert_eq!(section.get((SPARSE_TO_DENSE_THRESHOLD + 1) as u16), DEFAULT);
+    }
+
+    #[test]
+    fn section_storage_demotes_after_density_drops_and_reclaims_empty_section() {
+        let mut section = ChunkSection::new(DEFAULT);
+        for i in 0..=SPARSE_TO_DENSE_THRESHOLD {
+            section.set(i as u16, STONE);
+        }
+        assert!(section.is_dense());
+
+        for i in 1..=SPARSE_TO_DENSE_THRESHOLD {
+            section.set(i as u16, DEFAULT);
+        }
+        assert!(!section.is_dense());
+        assert_eq!(section.override_count(), 1);
+        assert_eq!(section.get(0), STONE);
+
+        section.set(0, DEFAULT);
+        assert!(section.is_empty());
+        assert_eq!(section.override_count(), 0);
+    }
 
     #[test]
     fn chunk_coordinates_and_local_positions_handle_negative_edges() {
