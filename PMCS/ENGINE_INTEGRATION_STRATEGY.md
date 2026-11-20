@@ -92,3 +92,7 @@ This is a strategy, not a claim that any candidate code has been integrated. Can
 
 ## Research note — world model
 The MCRE world-model document describes a single mutable owner, explicit WorldEvents, read-only observation, and chunk load/unload events. We implemented an independently designed minimal version of the event-driven state boundary in `src/world.rs`; no MCRE source was copied. This is a design reference only, and the current storage layout still needs performance and parity review.
+
+
+## Registry foundation
+Added a minimal named block registry with opaque runtime BlockId, default state mapping, duplicate/identifier validation, and tests. It is intentionally not a claim about vanilla's exact registry ordering or state IDs.
