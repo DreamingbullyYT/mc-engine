@@ -44,8 +44,8 @@ impl BlockRegistry {
         if self.by_identifier.contains_key(&identifier) {
             return Err(RegisterError::DuplicateIdentifier);
         }
-        let raw_id = u32::try_from(self.definitions.len())
-            .map_err(|_| RegisterError::CapacityExceeded)?;
+        let raw_id =
+            u32::try_from(self.definitions.len()).map_err(|_| RegisterError::CapacityExceeded)?;
         let id = BlockId(raw_id);
         self.definitions.push(BlockDefinition {
             identifier: identifier.clone(),
@@ -82,10 +82,14 @@ fn is_valid_identifier(identifier: &str) -> bool {
     };
     !namespace.is_empty()
         && !path.is_empty()
-        && !identifier.contains(':', )
-        && namespace
-            .bytes()
-            .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'_' || byte == b'-' || byte == b'.')
+        && !identifier.contains(':')
+        && namespace.bytes().all(|byte| {
+            byte.is_ascii_lowercase()
+                || byte.is_ascii_digit()
+                || byte == b'_'
+                || byte == b'-'
+                || byte == b'.'
+        })
         && path.bytes().all(|byte| {
             byte.is_ascii_lowercase()
                 || byte.is_ascii_digit()
@@ -109,7 +113,10 @@ mod tests {
         assert_eq!(air, BlockId(0));
         assert_eq!(stone, BlockId(1));
         assert_eq!(registry.id_by_identifier("minecraft:stone"), Some(stone));
-        assert_eq!(registry.definition(stone).unwrap().identifier, "minecraft:stone");
+        assert_eq!(
+            registry.definition(stone).unwrap().identifier,
+            "minecraft:stone"
+        );
         assert_eq!(registry.default_state(stone), Some(STONE));
     }
 
