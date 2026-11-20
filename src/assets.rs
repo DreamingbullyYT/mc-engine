@@ -1,11 +1,7 @@
 //! Safe, layered filesystem asset access. Resource identifiers are namespaced
-//! (e.g. `minecraft:ui/title.png`) and resolve under `assets/<namespace>/`.
+//! (e.g. \`minecraft:ui/title.png\`) and resolve under \`assets/<namespace>/\`.
 
-use std::{
-    fs,
-    io,
-    path::PathBuf,
-};
+use std::{fs, io, path::PathBuf};
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ResourceId {
@@ -14,7 +10,10 @@ pub struct ResourceId {
 }
 
 impl ResourceId {
-    pub fn new(\n        namespace: impl Into<String>,\n        path: impl Into<String>,\n    ) -> Result<Self, ResourceError> {
+    pub fn new(
+        namespace: impl Into<String>,
+        path: impl Into<String>,
+    ) -> Result<Self, ResourceError> {
         let namespace = namespace.into();
         let path = path.into();
         if !valid_namespace(&namespace) || !valid_resource_path(&path) {
@@ -45,11 +44,13 @@ fn valid_namespace(value: &str) -> bool {
     !value.is_empty()
         && value != "."
         && value != ".."
-        && value
-            .bytes()
-            .all(|b| {
-                b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_' || b == b'-' || b == b'.'
-            })
+        && value.bytes().all(|b| {
+            b.is_ascii_lowercase()
+                || b.is_ascii_digit()
+                || b == b'_'
+                || b == b'-'
+                || b == b'.'
+        })
 }
 
 fn valid_resource_path(value: &str) -> bool {
@@ -162,7 +163,10 @@ mod tests {
                 .duration_since(UNIX_EPOCH)
                 .expect("system clock")
                 .as_nanos();
-            let path = std::env::temp_dir().join(format!("mc-engine-assets-{}-{nonce}", std::process::id()));
+            let path = std::env::temp_dir().join(format!(
+                "mc-engine-assets-{}-{nonce}",
+                std::process::id()
+            ));
             fs::create_dir_all(&path).expect("create temp test directory");
             Self(path)
         }
@@ -182,14 +186,26 @@ mod tests {
 
     #[test]
     fn parses_default_and_explicit_namespace() {
-        assert_eq!(ResourceId::parse("textures/block/stone.png").unwrap(),
-            ResourceId::new("minecraft", "textures/block/stone.png").unwrap());
-        assert_eq!(ResourceId::parse("example:ui/icon.png").unwrap().namespace(), "example");
+        assert_eq!(
+            ResourceId::parse("textures/block/stone.png").unwrap(),
+            ResourceId::new("minecraft", "textures/block/stone.png").unwrap()
+        );
+        assert_eq!(
+            ResourceId::parse("example:ui/icon.png").unwrap().namespace(),
+            "example"
+        );
     }
 
     #[test]
     fn rejects_traversal_and_invalid_characters() {
-        for bad in ["../secret", "a/../../secret", "/absolute", "a\\b", "a//b", "UPPER.png"] {
+        for bad in [
+            "../secret",
+            "a/../../secret",
+            "/absolute",
+            "a\\b",
+            "a//b",
+            "UPPER.png",
+        ] {
             assert!(ResourceId::parse(bad).is_err(), "accepted {bad}");
         }
         assert!(ResourceId::new("../escape", "x").is_err());
@@ -216,7 +232,10 @@ mod tests {
         let mut assets = AssetManager::new();
         assets.add_root(base.0.clone());
         assets.add_root(pack.0.clone());
-        assert_eq!(assets.read_text(&ResourceId::parse("test.txt").unwrap()).unwrap(), "pack");
+        assert_eq!(
+            assets.read_text(&ResourceId::parse("test.txt").unwrap()).unwrap(),
+            "pack"
+        );
     }
 
     #[test]
