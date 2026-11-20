@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use winit::{
     application::ApplicationHandler,
     event::WindowEvent,
@@ -5,8 +7,11 @@ use winit::{
     window::{Window, WindowId},
 };
 
+use crate::renderer::Renderer;
+
 struct EngineApp {
-    window: Option<Window>,
+    window: Option<Arc<Window>>,
+    renderer: Option<Renderer>,
 }
 
 impl ApplicationHandler for EngineApp {
@@ -16,13 +21,24 @@ impl ApplicationHandler for EngineApp {
         }
 
         let attributes = Window::default_attributes()
-            .with_title("mc-engine — Vulkan prototype")
+            .with_title("mc-engine — Vulkan clear-screen prototype")
             .with_inner_size(winit::dpi::LogicalSize::new(960.0, 540.0));
 
         match event_loop.create_window(attributes) {
             Ok(window) => {
-                println!("platform: window created; renderer initialization pending");
-                self.window = Some(window);
+                let window = Arc::new(window);
+                match Renderer::new(window.clone()) {
+                    Ok(renderer) => {
+                        println!("platform: window + Vulkan surface ready");
+                        self.renderer = Some(renderer);
+                        self.window = Some(window.clone());
+                        window.request_redraw();
+                    }
+                    Err(error) => {
+                        eprintln!("platform: renderer setup failed: {error}");
+                        event_loop.exit();
+                    }
+                }
             }
             Err(error) => {
                 eprintln!("platform: window creation failed: {error}");
@@ -37,15 +53,41 @@ impl ApplicationHandler for EngineApp {
         _window_id: WindowId,
         event: WindowEvent,
     ) {
-        if let WindowEvent::CloseRequested = event {
-            event_loop.exit();
+        match event {
+            WindowEvent::CloseRequested => event_loop.exit(),
+            WindowEvent::Resized(size) => {
+                if let Some(renderer) = &mut self.renderer {
+                    renderer.resize(size.width, size.height);
+                }
+                if let Some(window) = &self.window {
+                    window.request_redraw();
+                }
+            }
+            WindowEvent::RedrawRequested => {
+                if let Some(renderer) = &mut self.renderer {
+                    if let Err(error) = renderer.render() {
+                        eprintln!("renderer: frame failed: {error}");
+                        event_loop.exit();
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn about_to_wait(&mut self, _event_loop: &ActiveEventLoop) {
+        if let Some(window) = &self.window {
+            window.request_redraw();
         }
     }
 }
 
 pub fn run() -> Result<(), Box<dyn std::error::Error>> {
     let event_loop = EventLoop::new()?;
-    let mut app = EngineApp { window: None };
+    let mut app = EngineApp {
+        window: None,
+        renderer: None,
+    };
     event_loop.run_app(&mut app)?;
     Ok(())
 }
