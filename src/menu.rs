@@ -271,7 +271,7 @@ impl Menu {
             canvas.text_center(
                 "NO SERVERS SAVED",
                 w as i32 / 2,
-                (h as i32 * 34 / 100),
+                h as i32 * 34 / 100,
                 (scale.max(1.0)) as i32,
                 [235, 235, 235, 255],
                 true,
@@ -280,7 +280,7 @@ impl Menu {
             canvas.text_center(
                 "REALMS CONNECTION NOT IMPLEMENTED",
                 w as i32 / 2,
-                (h as i32 * 34 / 100),
+                h as i32 * 34 / 100,
                 (scale.max(1.0)) as i32,
                 [235, 235, 235, 255],
                 true,
@@ -364,7 +364,7 @@ impl Canvas {
         // Stylized, original distant landscape silhouette.
         let mid = self.height as i32 * 58 / 100;
         for x in 0..self.width as i32 {
-            let n = ((x * 37 + x / 5 * 13) % 97) as i32;
+            let n = (x * 37 + x / 5 * 13) % 97;
             let ridge = mid - n * self.height as i32 / 520;
             self.rect(x, ridge, 1, self.height as i32 - ridge, [44, 66, 82, 255]);
             let lower = mid
@@ -652,6 +652,6 @@ mod tests {
         let menu = Menu::new();
         let image = menu.draw(128, 72);
         assert_eq!(image.len(), 128 * 72 * 4);
-        assert!(image.chunks_exact(4).any(|px| px != [0, 0, 0, 0]));
+        assert!(image.iter().any(|byte| *byte != 0));
     }
 }
