@@ -14,7 +14,7 @@ pub struct ResourceId {
 }
 
 impl ResourceId {
-    pub fn new(namespace: impl Into<String>, path: impl Into<String>) -> Result<Self, ResourceError> {
+    pub fn new(\n        namespace: impl Into<String>,\n        path: impl Into<String>,\n    ) -> Result<Self, ResourceError> {
         let namespace = namespace.into();
         let path = path.into();
         if !valid_namespace(&namespace) || !valid_resource_path(&path) {
