@@ -121,9 +121,13 @@ mod tests {
     }
     #[test]
     fn fixture_sanity_vectors_load_and_validate_local_shape_geometry() {
-        const FIXTURES: &str = include_str!("../tests/fixtures/collision_shapes/geometry_sanity_v1.txt");
+        const FIXTURES: &str =
+            include_str!("../tests/fixtures/collision_shapes/geometry_sanity_v1.txt");
 
-        for line in FIXTURES.lines().filter(|line| !line.is_empty() && !line.starts_with('#')) {
+        for line in FIXTURES
+            .lines()
+            .filter(|line| !line.is_empty() && !line.starts_with('#'))
+        {
             let fields: Vec<_> = line.split('|').collect();
             assert_eq!(fields.len(), 3, "fixture row: {line}");
             let expected_box_count: usize = fields[1].parse().expect("valid box count");
@@ -157,7 +161,8 @@ mod tests {
 
     #[test]
     fn fixture_sanity_vectors_match_expected_geometry() {
-        const FIXTURES: &str = include_str!("../tests/fixtures/collision_shapes/geometry_sanity_v1.txt");
+        const FIXTURES: &str =
+            include_str!("../tests/fixtures/collision_shapes/geometry_sanity_v1.txt");
         let find = |name: &str| {
             FIXTURES
                 .lines()
@@ -171,10 +176,7 @@ mod tests {
         assert_eq!(find("empty"), "");
         assert_eq!(find("full_cube"), "0,0,0,1,1,1");
         assert_eq!(find("bottom_slab"), "0,0,0,1,0.5,1");
-        assert_eq!(
-            find("two_box_stair_test"),
-            "0,0,0,1,0.5,1;0,0.5,0.5,1,1,1"
-        );
+        assert_eq!(find("two_box_stair_test"), "0,0,0,1,0.5,1;0,0.5,0.5,1,1,1");
     }
 
 }
