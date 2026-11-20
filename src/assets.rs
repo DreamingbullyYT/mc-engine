@@ -4,7 +4,7 @@
 use std::{
     fs,
     io,
-    path::{Component, Path, PathBuf},
+    path::PathBuf,
 };
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -45,7 +45,7 @@ fn valid_namespace(value: &str) -> bool {
     !value.is_empty()
         && value
             .bytes()
-            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_' || b == b'-' || b == b'.')
+            .all(|b| {\n                b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_' || b == b'-' || b == b'.'\n            })
 }
 
 fn valid_resource_path(value: &str) -> bool {
