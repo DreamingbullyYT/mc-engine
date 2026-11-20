@@ -1,7 +1,7 @@
 //! Minimal authoritative world state. This is an internal storage layout, not a
 //! claim about vanilla's serialization or palette implementation.
 
-use std::collections::HashMap;
+use std::{collections::HashMap, sync::Arc};
 
 use crate::world_coords::{chunk_coord, local_coord};
 
@@ -112,7 +112,7 @@ impl ChunkSection {
                     overrides.insert(index, state);
                 }
             }
-            SectionStorage::Dense(states) => states[index as usize] = state,
+            SectionStorage::Dense(states) => Arc::make_mut(states)[index as usize] = state,
         }
 
         if matches!(&self.storage, SectionStorage::Sparse(_))
@@ -134,7 +134,7 @@ impl ChunkSection {
         for (&index, &state) in overrides {
             states[index as usize] = state;
         }
-        self.storage = SectionStorage::Dense(states);
+        self.storage = SectionStorage::Dense(Arc::new(states));
     }
 
     fn demote_to_sparse(&mut self) {
@@ -464,6 +464,46 @@ mod tests {
         });
         assert_eq!(snapshot.get_local(15, 15, 1), Some(STONE));
         assert_eq!(world.get_block(pos), BlockLookup::Known(DIRT));
+    }
+
+    #[test]
+    fn dense_section_snapshot_shares_until_world_mutates() {
+        let mut world = World::new();
+        let chunk_pos = ChunkPos::new(0, 0);
+        world.apply(WorldEvent::ChunkLoaded {
+            position: chunk_pos,
+            default_state: DEFAULT,
+        });
+        for index in 0..=SPARSE_TO_DENSE_THRESHOLD {
+            let x = (index & 15) as i32;
+            let z = ((index >> 4) & 15) as i32;
+            let y = (index >> 8) as i32;
+            world.apply(WorldEvent::BlockSet {
+                position: BlockPos::new(x, y, z),
+                state: STONE,
+            });
+        }
+
+        let snapshot = world.section_snapshot(chunk_pos, 0).unwrap();
+        let section = world.chunks.get(&chunk_pos).unwrap().sections.get(&0).unwrap();
+        let (SectionStorage::Dense(world_states), SectionStorage::Dense(snapshot_states)) =
+            (&section.storage, &snapshot.storage)
+        else {
+            panic!("section should be dense after threshold promotion");
+        };
+        assert!(Arc::ptr_eq(world_states, snapshot_states));
+
+        world.apply(WorldEvent::BlockSet {
+            position: BlockPos::new(0, 0, 0),
+            state: DIRT,
+        });
+        let section = world.chunks.get(&chunk_pos).unwrap().sections.get(&0).unwrap();
+        let SectionStorage::Dense(world_states) = &section.storage else {
+            panic!("section should remain dense");
+        };
+        assert!(!Arc::ptr_eq(world_states, snapshot_states));
+        assert_eq!(snapshot.get_local(0, 0, 0), Some(STONE));
+        assert_eq!(world.get_block(BlockPos::new(0, 0, 0)), BlockLookup::Known(DIRT));
     }
 
     #[test]
