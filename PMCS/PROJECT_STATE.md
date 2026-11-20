@@ -33,12 +33,17 @@ Minecraft Java Edition 26.3 is the proposed baseline. Confirm version metadata, 
 - Rust bootstrap plus desktop window lifecycle prototype (`winit` ApplicationHandler)
 - CI workflow: format, clippy, tests, build
 - Bootstrap smoke test
-- Desktop window/event-loop prototype (CI verification pending)
+- Desktop window/event-loop prototype
 - Prototype dependencies: wgpu 30.0.2 (Vulkan + WGSL only), winit 0.30.13
-- CI now includes Android ARM64 cross-compilation; earlier CI attempts exposed and fixes were committed for missing Wayland system dependency and deprecated Android SDK `tools` package (latest run completed successfully on Linux and Android ARM64)
+- CI includes Android ARM64 cross-compilation; earlier CI fixes addressed Wayland system dependency and obsolete Android SDK `tools` package.
+- Vulkan-only renderer prototype: adapter discovery, adapter details/limits logging, logical device request, and a backend-selection unit test.
+- Renderer format failure identified in CI (long line in `src/renderer.rs`) and fixed in commit `9a41918` (2026-11-20). A fresh CI run is queued for that fix; do not treat Vulkan code as validated until both Linux and Android checks pass.
 
-## Next actions
-1. Validate CI on GitHub Actions for desktop window prototype.
-2. Verify target-version technical requirements and licensing constraints.
-3. Select and validate platform/windowing and graphics technology with a prototype.
-4. Start a technical specification for vanilla parity
+## Immediate next steps
+1. Confirm CI for commit `9a41918` passes Linux and Android ARM64.
+2. If CI fails, inspect logs and fix before adding rendering functionality.
+3. Connect the window to Vulkan surface; configure swapchain; render clear color.
+4. Render a triangle; handle resize/surface recreation.
+5. Test runtime on Android device and record GPU/API capability.
+6. Verify target-version technical requirements and licensing constraints.
+7. Begin vanilla parity specification.
