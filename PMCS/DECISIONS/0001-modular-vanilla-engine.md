@@ -14,6 +14,9 @@ The engine should combine useful engineering lessons from independent Rust Minec
 - Prefer deterministic, explicit world mutation events and read-only consumer access for world-state boundaries.
 - Renderer/platform code cannot own or change gameplay state.
 - Correctness first; optimize only with profiling and parity tests.
+- Preserve existing public function signatures, contracts, hooks/events, callback order, state transitions, data formats, and observable behavior during cleanup or code-size reduction. Shorten code only through clear, tested, behavior-preserving internal refactors; never minify or trade readability for line count.
+- Select complementary strengths from Oxidecraft, MCRS, SteelMC, NEWorld, Minerust, PommeMC/Client, mcre-engine, Hyperion, and RustCraftMC as independent design inputs, while checking lineage so forks such as RustMC are not miscounted as independent evidence.
+- Keep a modular monolith until a module boundary proves its value; later crate splits must reduce coupling or improve tests/build isolation rather than merely increase module count.
 
 ## Consequences
 - Subsystems can be replaced and tested without rewriting unrelated code.
