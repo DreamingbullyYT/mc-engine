@@ -104,7 +104,11 @@ impl ApplicationHandler for EngineApp {
             WindowEvent::RedrawRequested => {
                 if let Some(r) = &mut self.renderer {
                     let size = window.inner_size();
-                    let pixels = self.menu.draw_with_background(size.width, size.height, self.menu_background.as_ref());
+                    let pixels = self.menu.draw_with_background(
+                        size.width,
+                        size.height,
+                        self.menu_background.as_ref(),
+                    );
                     if let Err(e) = r.render(&pixels) {
                         eprintln!("frame render: {e}");
                         event_loop.exit();
@@ -138,7 +142,10 @@ fn load_menu_background() -> Option<ImageData> {
     };
     match ImageData::decode_png(&bytes) {
         Ok(image) => {
-            println!("menu background: loaded PNG {}x{}", image.width, image.height);
+            println!(
+                "menu background: loaded PNG {}x{}",
+                image.width, image.height
+            );
             Some(image)
         }
         Err(error) => {
