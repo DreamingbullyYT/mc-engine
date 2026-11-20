@@ -226,7 +226,7 @@ impl Menu {
         canvas.text_center(
             title,
             (w as i32) / 2,
-            (h as i32 * 16 / 100),
+            h as i32 * 16 / 100,
             title_size,
             [255, 255, 255, 255],
             true,
@@ -235,7 +235,7 @@ impl Menu {
             canvas.text_center(
                 "JAVA EDITION",
                 (w as i32) / 2,
-                (h as i32 * 25 / 100),
+                h as i32 * 25 / 100,
                 (scale.max(1.0)) as i32,
                 [255, 240, 100, 255],
                 true,
@@ -262,7 +262,7 @@ impl Menu {
             canvas.text_center(
                 "NO WORLDS FOUND",
                 w as i32 / 2,
-                (h as i32 * 34 / 100),
+                h as i32 * 34 / 100,
                 (scale.max(1.0)) as i32,
                 [235, 235, 235, 255],
                 true,
@@ -290,7 +290,7 @@ impl Menu {
             canvas.text_center(
                 &self.message,
                 w as i32 / 2,
-                (h as i32 * 82 / 100),
+                h as i32 * 82 / 100,
                 scale.max(1.0) as i32,
                 [255, 230, 120, 255],
                 true,
