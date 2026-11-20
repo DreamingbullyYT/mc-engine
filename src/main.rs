@@ -2,11 +2,6 @@ mod platform;
 mod renderer;
 
 fn main() {
-    if let Err(error) = renderer::initialize() {
-        eprintln!("renderer initialization failed: {error}");
-        std::process::exit(1);
-    }
-
     #[cfg(not(target_os = "android"))]
     if let Err(error) = platform::run() {
         eprintln!("mc-engine startup failed: {error}");
@@ -14,7 +9,7 @@ fn main() {
     }
 
     #[cfg(target_os = "android")]
-    println!("mc-engine: Android entry integration is the next platform milestone");
+    println!("mc-engine: Android runtime entry integration is pending");
 }
 
 #[cfg(test)]
