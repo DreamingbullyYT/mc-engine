@@ -2,6 +2,8 @@
 
 This architecture is a small modular monolith. Do not split into crates unless compile-time isolation, platform builds, or testing materially benefit.
 
+See [ENGINE_INTEGRATION_STRATEGY.md](ENGINE_INTEGRATION_STRATEGY.md) for the source-project research, reuse/license gate, parity system, and planned subsystem boundaries.
+
 ## Dependency direction
 ```
 app
