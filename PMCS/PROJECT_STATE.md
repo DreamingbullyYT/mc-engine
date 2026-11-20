@@ -9,7 +9,7 @@
 - Android-first runtime priorities, but development and initial validation happen on desktop/CI.
 
 ## Current milestone
-**M0 — Definition and repository bootstrap**
+**M0 — Definition and repository bootstrap / graphics prototype validation**
 
 No engine code has been implemented.
 
@@ -33,6 +33,8 @@ Minecraft Java Edition 26.3 is the proposed baseline. Confirm version metadata, 
 - Rust project bootstrap (Cargo.toml, src/main.rs)
 - CI workflow: format, clippy, tests, build
 - Smoke test
+- Prototype dependencies: wgpu 30.0.2 (Vulkan + WGSL only), winit 0.30.13
+- CI now includes an Android ARM64 cross-compile check (currently validating)
 
 ## Next actions
 1. Validate CI on GitHub Actions.
