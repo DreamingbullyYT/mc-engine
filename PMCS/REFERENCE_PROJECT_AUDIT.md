@@ -57,6 +57,15 @@ Audit date: 2026-11-20. This is a preliminary repository-level audit, not a sour
 - Renderer consumes world snapshots/meshes and does not own or mutate gameplay state.
 - Platform-specific code is isolated.
 
+## Additional research leads from the user's comparison
+These were discussed as useful architectural references, but are not yet audited to the same repository-metadata/file-level standard as the projects above. Treat them as leads, not verified implementation recommendations:
+
+- MCRS — study modular ECS, world, protocol, and NBT boundaries. Exact upstream URL, identity, target scope, and license must be recorded before any code-level review.
+- SteelMC — study chunk/world simulation, lighting, parallel processing, and singleplayer/server integration ideas. Confirm the exact repository and version scope first.
+- NEWorld — study parity fixtures, regression testing, and reproducible comparisons. Confirm exact repository identity and license before any reuse.
+- Minerust — study GPU-driven/indirect rendering, visibility culling, and asynchronous chunk/mesh streaming. Confirm exact repository identity, renderer scope, and license.
+- RustMC — a possible Minecraft 26.3 reference, but discussed as a Horizon fork; do not count it as an independent project or use it to introduce Horizon coupling. Verify exact fork ancestry before citing behavior.
+ 
 ## Independence and reuse
 A fork or derivative is not a separate independent source of ideas. RustCraftMC's repository and README indicate its lineage/relationship needs to be considered; don't count duplicate implementations as independent validation. Never use code from a project until exact source file, commit, license, copyright notice, and dependency obligations are recorded in a component decision entry.
 
