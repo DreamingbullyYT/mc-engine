@@ -11,7 +11,7 @@
 ## Current milestone
 **M0 — Definition and repository bootstrap / graphics prototype validation**
 
-Engine code is still at bootstrap stage; platform prototype implementation begins next.
+Platform skeleton and Vulkan adapter/device initialization prototype are implemented; render surface and drawing are next.
 
 ## Current objective
 Build a playable vanilla Minecraft Java Edition experience first. The custom modding API is deferred until the vanilla engine is playable and validated.
