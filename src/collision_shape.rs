@@ -74,11 +74,8 @@ mod tests {
 
     #[test]
     fn slab_uses_half_height_and_does_not_collide_above() {
-        let slab = CollisionShape::from_boxes(vec![Aabb::new(
-            [0.0, 0.0, 0.0],
-            [1.0, 0.5, 1.0],
-        )])
-        .unwrap();
+        let slab =
+            CollisionShape::from_boxes(vec![Aabb::new([0.0, 0.0, 0.0], [1.0, 0.5, 1.0])]).unwrap();
         assert!(slab.intersects_world_aabb(
             BlockPos::new(4, 2, -3),
             Aabb::new([4.2, 2.4, -2.8], [4.8, 2.6, -2.2])
@@ -110,19 +107,15 @@ mod tests {
     #[test]
     fn empty_shape_never_intersects() {
         let shape = CollisionShape::empty();
-        assert!(!shape.intersects_world_aabb(
-            BlockPos::new(0, 0, 0),
-            Aabb::new([0.1; 3], [0.9; 3])
-        ));
+        assert!(
+            !shape.intersects_world_aabb(BlockPos::new(0, 0, 0), Aabb::new([0.1; 3], [0.9; 3]))
+        );
     }
 
     #[test]
     fn local_boxes_outside_block_are_rejected() {
         assert_eq!(
-            CollisionShape::from_boxes(vec![Aabb::new(
-                [0.0; 3],
-                [1.0, 1.1, 1.0]
-            )]),
+            CollisionShape::from_boxes(vec![Aabb::new([0.0; 3], [1.0, 1.1, 1.0])]),
             Err(ShapeError::OutOfBlockBounds)
         );
     }
