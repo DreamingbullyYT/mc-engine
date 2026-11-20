@@ -64,7 +64,7 @@ const SPARSE_TO_DENSE_THRESHOLD: usize = 512;
 #[derive(Clone, Debug)]
 enum SectionStorage {
     Sparse(HashMap<u16, BlockStateId>),
-    Dense(Box<[BlockStateId; SECTION_VOLUME]>),
+    Dense(Arc<[BlockStateId; SECTION_VOLUME]>),
 }
 
 #[derive(Clone, Debug)]
