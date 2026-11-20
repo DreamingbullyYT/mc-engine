@@ -35,6 +35,7 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 - Triangle shader/draw and depth-tested cube are source-implemented; device-level runtime tests still pending.
 - Ray/AABB math and voxel traversal: implemented with tests; vanilla reach/selection rules are not reference-validated yet.
 - Generic collision shapes: empty/full/multi-box local shapes, world translation, overlap query, and tests are implemented; state mappings and vanilla collision behavior remain unverified.
+- Fixture infrastructure added under `tests/fixtures/collision_shapes/`: v1 human-readable format plus synthetic empty/full-cube/bottom-slab/two-box geometry sanity vectors. Fixture-driven tests validate row parsing, box counts and exact coordinate data. **These are synthetic sanity fixtures, not Minecraft parity observations.** Provenance and format are documented in the fixture README.
 - Generic swept-AABB resolver in `src/collision.rs`: resolves one axis at a time (Y, X, Z), clamps motion at supplied world-space obstacles, preserves free-axis motion, and reports per-axis collision. Five geometry tests cover floor, wall, diagonal slide, negative direction, and unobstructed motion.
 - Generic world broadphase in `src/collision_world.rs`: scans only block cells overlapped by a query AABB, resolves each BlockStateId through a caller-provided shape mapping, emits intersecting world-space boxes, and reports unloaded cells or missing mappings explicitly. Tests cover negative coordinates, empty shapes, missing mappings, out-of-range queries, and exact chunk-boundary contact. It does not define vanilla block-state mappings or claim vanilla movement parity.
 - Explicit `CollisionShapeRegistry` in `src/collision_shape_registry.rs` stores state-to-shape mappings, rejects duplicates, and differentiates an unregistered state from an explicitly empty shape. `collect_registered_obstacles` now connects it directly to broadphase. Registration now uses `HashMap::entry` for a single lookup while preserving duplicate-rejection semantics.
@@ -42,12 +43,13 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 
 ## Latest CI verification
 - CI run `44735501065` on commit `c5b9c9f2acecea3df23f6cb42aa64fd2a3b7a4e2`: Linux **success** and Android ARM64 compile check **success**.
-- Commit `dfa8e638731c079a8ea7d7872a3412884867cfd9`: Linux format check failed due solely to `rustfmt` import ordering in `collision_shape_registry.rs`; Android ARM64 compile check passed. Fixed in commit `4d4600b597ae76c9ee0fe6cfc3e3c6bd6b379402`; CI for this fix is pending.
+- Commit `dfa8e638731c079a8ea7d7872a3412884867cfd9`: Linux format check failed due solely to `rustfmt` import ordering in `collision_shape_registry.rs`; Android ARM64 compile check passed. Fixed in commit `4d4600b597ae76c9ee0fe6cfc3e3c6bd6b379402`. CI for follow-up `f21e7edb6d7364c9f23d2bc02f796304ba3c8c2f` is running: format passed; Linux Clippy and tests pending/in progress; Android compile pending/in progress.
 - Reference validation workflow run `44736991238` successfully downloaded and verified official Minecraft 26.3 metadata/client and inspected it. Asset download was skipped (optional); this is reference-validation infrastructure, not gameplay parity proof.
 
 ## Next
-1. Verify CI for the rustfmt-only fix `4d4600b597ae76c9ee0fe6cfc3e3c6bd6b379402`.
-2. Establish validated Minecraft 26.3 state-to-collision-shape fixtures; avoid invented state IDs or shapes.
-3. Add reference-based collision parity tests and define explicit loaded/unloaded chunk edge policy.
-4. Integrate player movement only after axis order, step-height, border and unloaded-chunk behavior are validated.
-5. Profile Android/Linux and remove duplicated code only when tests prove behavior unchanged.
+1. Verify CI for current fixture commits (format is green; remaining jobs are in progress).
+2. Capture actual Minecraft 26.3 collision-shape observations using a controlled reference method; keep state strings, version and provenance with fixtures. Do not mistake synthetic vectors for parity.
+3. Implement a fixture runner that compares canonicalized box sets against captured vanilla observations, with explicit tolerances and edge cases.
+4. Define loaded/unloaded chunk edge policy and validate it against reference behavior.
+5. Integrate player movement only after axis order, step-height, border and unloaded-chunk behavior are validated.
+6. Profile Android/Linux and remove duplicated code only when tests prove behavior unchanged.
