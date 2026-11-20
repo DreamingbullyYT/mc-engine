@@ -28,4 +28,4 @@ Prototype choices must be validated by CI and, ultimately, Android hardware.
 - **SDL3:** considered, but no need to imitate Minecraft's platform library. Validate Android dependency footprint only if revisited.
 - **OpenGL ES:** deferred; prototype Vulkan-first.
 
-Status: draft. Vulkan-only adapter selection and logical-device initialization are implemented. Formatting was fixed in commit `9a41918`; CI is pending. Runtime verification and surface/rendering remain.
+Status: draft. Vulkan-only adapter selection and logical-device initialization code exists but was not CI-validated yet: CI found wgpu 30 API mismatches, fixed in commit `398377b`. Awaiting fresh CI. Runtime verification and surface/rendering remain.
