@@ -31,7 +31,7 @@
 - [ ] Textured cube
 
 ## M3 — Playable vanilla foundation
-- [ ] Parity harness and reference evidence ledger\n- [x] Initial world state/event model (CI pending; behavior not yet reference-validated)
+- [ ] Parity harness and reference evidence ledger\n- [x] Initial world state/event model (CI pending; behavior not yet reference-validated)\n- [x] Initial named block registry (runtime IDs; CI pending, not vanilla registry parity)
 - [ ] Asset/resource loading
 - [ ] Block/state representation
 - [ ] Chunk storage and mesh generation
