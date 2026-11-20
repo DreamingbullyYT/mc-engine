@@ -367,7 +367,11 @@ impl World {
 
     /// Copies the section's current storage into a read-only mesh-job snapshot.
     /// A loaded chunk returns a snapshot even when the section is implicit/default.
-    pub fn section_snapshot(&self, position: ChunkPos, section_y: i32) -> Option<BlockSectionSnapshot> {
+    pub fn section_snapshot(
+        &self,
+        position: ChunkPos,
+        section_y: i32,
+    ) -> Option<BlockSectionSnapshot> {
         let chunk = self.chunks.get(&position)?;
         Some(chunk.sections.get(&section_y).map_or_else(
             || BlockSectionSnapshot::empty(chunk.default_state),
@@ -436,7 +440,10 @@ mod tests {
         });
         let section_y = -2;
         let pos = BlockPos::new(-1, -17, 33);
-        world.apply(WorldEvent::BlockSet { position: pos, state: STONE });
+        world.apply(WorldEvent::BlockSet {
+            position: pos,
+            state: STONE,
+        });
 
         let snapshot = world.section_snapshot(chunk, section_y).unwrap();
         assert_eq!(snapshot.default_state(), DEFAULT);
@@ -451,7 +458,10 @@ mod tests {
         assert_eq!(seen, vec![(local_index(15, 15, 1) as u16, STONE)]);
 
         // The snapshot is immutable with respect to later world updates.
-        world.apply(WorldEvent::BlockSet { position: pos, state: DIRT });
+        world.apply(WorldEvent::BlockSet {
+            position: pos,
+            state: DIRT,
+        });
         assert_eq!(snapshot.get_local(15, 15, 1), Some(STONE));
         assert_eq!(world.get_block(pos), BlockLookup::Known(DIRT));
     }
@@ -460,7 +470,10 @@ mod tests {
     fn loaded_chunk_snapshot_for_implicit_section_has_no_overrides() {
         let mut world = World::new();
         let chunk = ChunkPos::new(0, 0);
-        world.apply(WorldEvent::ChunkLoaded { position: chunk, default_state: DEFAULT });
+        world.apply(WorldEvent::ChunkLoaded {
+            position: chunk,
+            default_state: DEFAULT,
+        });
         let snapshot = world.section_snapshot(chunk, 50).unwrap();
         assert_eq!(snapshot.non_default_count(), 0);
         assert_eq!(snapshot.get_local(15, 15, 15), Some(DEFAULT));
