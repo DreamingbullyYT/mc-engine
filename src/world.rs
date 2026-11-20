@@ -516,7 +516,13 @@ mod tests {
             position: BlockPos::new(0, 0, 0),
             state: DIRT,
         });
-        let section = world.chunks.get(&chunk_pos).unwrap().sections.get(&0).unwrap();
+        let section = world
+            .chunks
+            .get(&chunk_pos)
+            .unwrap()
+            .sections
+            .get(&0)
+            .unwrap();
         let SectionStorage::Dense(world_states) = &section.storage else {
             panic!("section should remain dense");
         };
