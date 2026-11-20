@@ -38,7 +38,8 @@
 - [x] Voxel DDA traversal over loaded world cells (not vanilla targeting parity)
 - [x] Generic block-local multi-AABB collision shapes (not yet mapped to vanilla block states)
 - [x] Generic swept-AABB axis resolution and sliding (not yet vanilla entity-movement parity)
-- [ ] Collision obstacle gathering from block states and loaded chunks
+- [x] Generic collision obstacle gathering from loaded world cells with explicit state-shape resolver and unloaded/missing-state errors
+- [ ] Vanilla collision-shape mapping and chunk-boundary policy
 - [ ] Vanilla block-state-to-collision-shape mapping from reference observations
 - [ ] Vanilla movement ordering, step height, border and unloaded-chunk behavior
 - [ ] Asset/resource loading
