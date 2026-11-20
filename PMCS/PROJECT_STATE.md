@@ -106,3 +106,10 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 - It culls internal faces, retains boundaries when neighbor data is unavailable, and supports default-solid sections as well as sparse overrides.
 - Synthetic tests cover isolated cube, adjacent cubes, boundary neighbor culling, and a solid default section. This is a geometry prototype only: no model JSON, texture UVs, atlas, lighting/AO, transparency, fluids, partial block shapes, GPU upload, or Minecraft parity.
 - Latest code commit at documentation time: `e0f6382d8558fe599b9488c440b08054ed99b2ec`. CI for the mesher changes is pending; earlier snapshot/COW milestone run `44762052072` passed Linux and Android ARM64 after retrying an Android NDK download that initially ended with premature EOF.
+
+
+## Adapted model JSON schema (2026-11-20)
+- `src/model_json.rs` added: adapted small schema subset from MCRE MIT `mcre_assets/src/models/block.rs`, upstream commit `25eea2355d51775278a5dec4492e33edcf82eb94`. MIT notice is stored in `THIRD_PARTY_LICENSES/mcre-assets-MIT.txt` and file header names provenance.
+- Uses existing serde/std types, not MCRE's crate/dependency graph. Includes model fields, element/face metadata and texture-slot alias resolution with cycle/missing-slot detection.
+- Tests added for JSON defaults, alias resolution and errors. CI for this addition is currently pending; the first attempt failed Rust formatting only, and test formatting was corrected in subsequent commits. No green test result is claimed until latest run completes.
+- Still missing model-parent inheritance, blockstates, actual model geometry processing and GPU rendering.
