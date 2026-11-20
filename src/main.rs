@@ -1,8 +1,9 @@
 pub mod aabb;
 pub mod block_registry;
 pub mod parity;
-pub mod raycast;
 mod platform;
+pub mod raycast;
+pub mod voxel_raycast;
 mod renderer;
 pub mod world;
 pub mod world_coords;
