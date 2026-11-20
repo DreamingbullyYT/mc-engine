@@ -134,3 +134,11 @@ As of this review, no external engine source has been copied into mc-engine. The
 - It culls shared faces between adjacent full cubes, samples six optional section neighbors at section edges, and treats unavailable neighbor sections as open/visible.
 - Tests cover isolated cube (6 faces), adjacent pair (10 faces), boundary face culling when neighbor data is supplied, and a default-solid 16³ section (only 1536 outer quads).
 - This is not copied from PommeMC or MCRE. It is a small independently implemented baseline using the previously added snapshots; no block models, atlas UVs, lighting/AO, fluids, cutout/transparency, partial shapes, render upload, or vanilla parity are claimed. The Pomme mesher remains an audited reference, not imported source.
+
+
+## First adapted third-party code (2026-11-20)
+- The project now contains an adapted subset of the block-model JSON schema in `src/model_json.rs`, based on MCRE's MIT-licensed `crates/mcre_assets/src/models/block.rs` at commit `25eea2355d51775278a5dec4492e33edcf82eb94`.
+- Adapted types cover model parent ID, ambient occlusion, texture slots, element bounds, element rotation fields, face texture/UV/rotation/cullface/tint, and shade defaults. The code uses our existing `serde` and standard collections rather than MCRE's `mcre_core`, alloc wrappers, and custom hash-map types.
+- Added our own texture-slot alias resolver with missing-slot and cycle errors, plus parser/alias regression tests. No MCRE renderer, geometry generation, or runtime crate was imported.
+- The upstream MIT license text is retained at `THIRD_PARTY_LICENSES/mcre-assets-MIT.txt`; the adapted file includes a provenance header. This is a deliberate small code adaptation, not merely inspiration.
+- Limitations: parent-model inheritance, blockstate variant/multipart selection, model rotations/geometry processing, UV generation, texture-atlas integration, and vanilla parity are not implemented yet. The schema currently supports only the listed subset.
