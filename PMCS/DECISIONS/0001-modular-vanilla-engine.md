@@ -30,3 +30,6 @@ The engine should combine useful engineering lessons from independent Rust Minec
 - `PMCS/REFERENCE_PROJECT_AUDIT.md`
 - `PMCS/ARCHITECTURE.md`
 - `PMCS/REVERSE_ENGINEERING.md`
+
+## Private-use clarification
+The repository is a private personal project with no intent to share or distribute it. Engineering choices should prioritize the owner's own Android/Linux use and avoid release/packaging work unless requested. This does not waive third-party license terms: exact file-level license, notices, provenance, and restrictions must still be checked before reuse. Private use must not be assumed to be permitted by a noncommercial/source-available license without checking its terms.
