@@ -30,14 +30,15 @@ Minecraft Java Edition 26.3 is the proposed baseline. Confirm version metadata, 
 - API/modding work comes after vanilla functionality.
 
 ## Current implementation
-- Rust project bootstrap (Cargo.toml, src/main.rs)
+- Rust bootstrap plus desktop window lifecycle prototype (`winit` ApplicationHandler)
 - CI workflow: format, clippy, tests, build
-- Smoke test
+- Bootstrap smoke test
+- Desktop window/event-loop prototype (CI verification pending)
 - Prototype dependencies: wgpu 30.0.2 (Vulkan + WGSL only), winit 0.30.13
 - CI now includes Android ARM64 cross-compilation; earlier CI attempts exposed and fixes were committed for missing Wayland system dependency and deprecated Android SDK `tools` package (latest run completed successfully on Linux and Android ARM64)
 
 ## Next actions
-1. Validate CI on GitHub Actions.
+1. Validate CI on GitHub Actions for desktop window prototype.
 2. Verify target-version technical requirements and licensing constraints.
 3. Select and validate platform/windowing and graphics technology with a prototype.
 4. Start a technical specification for vanilla parity
