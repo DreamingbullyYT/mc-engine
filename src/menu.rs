@@ -209,10 +209,25 @@ impl Menu {
     }
 
     pub fn draw(&self, width: u32, height: u32) -> Vec<u8> {
+        self.draw_with_background(width, height, None)
+    }
+
+    /// Draw the menu over a decoded resource image, if supplied.
+    pub fn draw_with_background(
+        &self,
+        width: u32,
+        height: u32,
+        background: Option<&crate::assets::ImageData>,
+    ) -> Vec<u8> {
         let w = width.max(1) as usize;
         let h = height.max(1) as usize;
         let mut canvas = Canvas::new(w, h);
-        canvas.background();
+        if let Some(image) = background.filter(|image| image.is_valid()) {
+            canvas.image_cover(image);
+            canvas.darken(2, 3);
+        } else {
+            canvas.background();
+        }
         let scale = (w as f32 / 960.0).clamp(0.65, 2.0);
         let title = match self.screen {
             Screen::Title => "MINECRAFT",
@@ -346,6 +361,34 @@ impl Canvas {
         for py in y0..y1 {
             for px in x0..x1 {
                 self.pixel(px, py, color);
+            }
+        }
+    }
+
+    fn image_cover(&mut self, image: &crate::assets::ImageData) {
+        let source_w = image.width as usize;
+        let source_h = image.height as usize;
+        let scale = (self.width as f64 / source_w as f64)
+            .max(self.height as f64 / source_h as f64);
+        let drawn_w = (source_w as f64 * scale).round() as usize;
+        let drawn_h = (source_h as f64 * scale).round() as usize;
+        let crop_x = drawn_w.saturating_sub(self.width) / 2;
+        let crop_y = drawn_h.saturating_sub(self.height) / 2;
+        for y in 0..self.height {
+            let sy = ((y + crop_y) as f64 / scale).floor() as usize;
+            for x in 0..self.width {
+                let sx = ((x + crop_x) as f64 / scale).floor() as usize;
+                let src = (sy.min(source_h - 1) * source_w + sx.min(source_w - 1)) * 4;
+                let dst = (y * self.width + x) * 4;
+                self.pixels[dst..dst + 4].copy_from_slice(&image.rgba[src..src + 4]);
+            }
+        }
+    }
+
+    fn darken(&mut self, numerator: u16, denominator: u16) {
+        for pixel in self.pixels.chunks_exact_mut(4) {
+            for channel in &mut pixel[..3] {
+                *channel = (*channel as u16 * numerator / denominator) as u8;
             }
         }
     }
@@ -645,6 +688,30 @@ mod tests {
             (quit.rect[0] + 10) as f64,
             (quit.rect[1] + 10) as f64
         ));
+    }
+
+    #[test]
+    fn decoded_background_is_scaled_and_darkened_without_changing_canvas_size() {
+        let menu = Menu::new();
+        let image = crate::assets::ImageData {
+            width: 1,
+            height: 1,
+            rgba: vec![200, 100, 50, 255],
+        };
+        let pixels = menu.draw_with_background(8, 4, Some(&image));
+        assert_eq!(pixels.len(), 8 * 4 * 4);
+        assert_eq!(&pixels[0..4], &[133, 66, 33, 255]);
+    }
+
+    #[test]
+    fn invalid_image_falls_back_to_generated_background() {
+        let menu = Menu::new();
+        let invalid = crate::assets::ImageData {
+            width: 0,
+            height: 0,
+            rgba: vec![],
+        };
+        assert_eq!(menu.draw(16, 9), menu.draw_with_background(16, 9, Some(&invalid)));
     }
 
     #[test]
