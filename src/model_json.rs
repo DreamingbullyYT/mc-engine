@@ -131,7 +131,7 @@ mod tests {
 
     #[test]
     fn missing_texture_slot_is_reported() {
-        let model = BlockModelJson::default();
+        let model: BlockModelJson = serde_json::from_str("{}").unwrap();
         assert_eq!(resolve_texture(&model, "#missing"), Err(TextureResolveError::MissingSlot("missing".into())));
     }
 }
