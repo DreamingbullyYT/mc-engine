@@ -120,6 +120,22 @@ mod tests {
         );
     }
     #[test]
+    fn local_shapes_reject_negative_and_non_finite_coordinates() {
+        assert_eq!(
+            CollisionShape::from_boxes(vec![Aabb::new([-0.01, 0.0, 0.0], [1.0; 3])]),
+            Err(ShapeError::OutOfBlockBounds)
+        );
+        assert_eq!(
+            CollisionShape::from_boxes(vec![Aabb::new([0.0; 3], [f64::INFINITY, 1.0, 1.0])]),
+            Err(ShapeError::OutOfBlockBounds)
+        );
+        assert_eq!(
+            CollisionShape::from_boxes(vec![Aabb::new([f64::NAN; 3], [1.0; 3])]),
+            Err(ShapeError::OutOfBlockBounds)
+        );
+    }
+
+    #[test]
     fn fixture_sanity_vectors_load_and_validate_local_shape_geometry() {
         const FIXTURES: &str =
             include_str!("../tests/fixtures/collision_shapes/geometry_sanity_v1.txt");
