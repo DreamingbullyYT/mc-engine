@@ -1,0 +1,7 @@
+# Collision-shape fixture format v1
+# provenance: engine-authored geometry sanity vectors; NOT Minecraft vanilla reference observations
+# columns: name|box_count|boxes (each box min_x,min_y,min_z,max_x,max_y,max_z; semicolon-separated)
+empty|0|
+full_cube|1|0,0,0,1,1,1
+bottom_slab|1|0,0,0,1,0.5,1
+two_box_stair_test|2|0,0,0,1,0.5,1;0,0.5,0.5,1,1,1
