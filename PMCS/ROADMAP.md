@@ -50,7 +50,9 @@
 - [ ] Vanilla movement ordering, step height, border and unloaded-chunk behavior
 - [x] Initial layered resource manager (namespaced IDs, overlays, safe paths)\n- [x] Launcher version asset-index descriptor parsing\n- [x] Asset-index JSON integrity verification (SHA-1)\n- [x] Hashed asset object lookup with size/SHA-1 verification (CI pending)\n- [x] PNG decode to RGBA texture data (not yet wired to renderer; CI pending)\n- [ ] Minecraft asset-index discovery/downloading and renderer integration
 - [ ] Block/state representation
-- [ ] Chunk storage and mesh generation
+- [x] Chunk storage prototype (adaptive sparse/dense section storage; not vanilla palette parity)
+- [x] Generic full-opaque-cube section mesher prototype (synthetic tests; no models/textures/lighting/parity)
+- [ ] Vanilla block-model meshing, atlas UVs, lighting/AO, fluids and partial/cutout/translucent geometry
 - [ ] World rendering
 - [ ] Terrain generation
 - [ ] Player movement/camera integration
