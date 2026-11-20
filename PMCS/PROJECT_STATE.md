@@ -22,7 +22,7 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 - Adopt the strongest independently verified design ideas from other Rust Minecraft engines, then modularize and optimize them in our own architecture; do not merge whole engines or copy code without license/provenance review.
 - Reduce lines only where a clear, tested internal refactor removes duplication. Preserve existing public functions/signatures/contracts, hooks/events, callback order, state transitions, and observable behavior. Never minify or sacrifice readability for line count. See `ENGINE_INTEGRATION_STRATEGY.md` and ADR 0001.
 - Modular subsystem boundaries; remain a modular monolith until splitting into crates brings measurable benefit.
-- Study independent Rust projects; selective code reuse is only permitted after exact license/provenance audit and project license decision. See `ENGINE_INTEGRATION_STRATEGY.md`.
+- Study and reuse strong existing Rust implementations component-by-component; private reuse requires exact license/provenance review and notice preservation. Any public distribution requires a renewed license-compliance review. See `ENGINE_INTEGRATION_STRATEGY.md`.
 - Avoid unnecessary dependencies and validate each milestone in CI.
 - Use Mojang assets only through legitimate access; do not redistribute.
 - Modding API deferred until vanilla engine playable.
@@ -75,3 +75,11 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 - Desktop can load a PNG path from the `MC_ENGINE_MENU_BACKGROUND` environment variable. Invalid/missing image data falls back to the generated background; no image is bundled or committed.
 - Added tests for background rendering dimensions/darkening and invalid-image fallback. CI validation is running for the implementation commits; runtime screenshot remains outstanding.
 - Usage (desktop): set `MC_ENGINE_MENU_BACKGROUND=/path/to/your/background.png` before starting the app. The image must be PNG and will be decoded at startup.
+
+
+## Reuse-first strategy update (2026-11-20)
+- User explicitly authorized shifting from scratch-only implementation to copying and adapting well-built components from existing repositories to accelerate progress.
+- PMCS rules and integration strategy updated to allow audited private-use code reuse, provided the exact license permits it, required notices/attribution and provenance are retained, and source restrictions are respected.
+- Work should move from research-only summaries to concrete integration: inspect exact source/commit/files, adapt only the smallest useful subsystem, keep our architecture modular, remove unnecessary code/dependencies safely, add tests, and run CI.
+- Do not merge whole engines. No Mojang proprietary source/assets. No Horizon dependency. For future publication/distribution, re-review all licenses and obligations before release.
+- Current provenance statement remains true: no third-party engine source has been imported into mc-engine yet; next integrations will be tracked explicitly in PMCS.
