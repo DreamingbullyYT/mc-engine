@@ -26,6 +26,12 @@ Implemented in `src/world_coords.rs`: float-to-block floor, block-to-chunk mappi
 4. Record any version-specific differences and revise tests only with evidence.
 
 ## Geometry / ray testing
+- Added voxel DDA traversal in `src/voxel_raycast.rs` to visit cells along a normalized ray and query the world storage.
+- Returns a hit with block position, state, entry distance, point, and entry-face normal; returns `Unloaded` rather than treating unloaded space as air.
+- The traversal uses deterministic X/Y/Z tie-breaking when multiple axes cross at the same distance. This is an implementation choice pending vanilla comparison.
+- Tests include positive and negative directions, negative coordinates, unloaded chunk boundaries, range limits, and starting inside a selected block.
+
+
 - Added a generic slab-based ray/AABB intersection helper in `src/raycast.rs`.
 - Directions are normalized internally; hit distance is world-space units.
 - Returns the closest nonnegative intersection; rays starting inside return the exit hit.
