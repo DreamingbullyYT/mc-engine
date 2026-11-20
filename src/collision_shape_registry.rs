@@ -1,6 +1,6 @@
 //! State-to-collision-shape lookup. Vanilla mappings are intentionally kept
 //! separate and must be populated from validated reference data.
-use std::collections::HashMap;
+use std::collections::{hash_map::Entry, HashMap};
 
 use crate::collision_shape::CollisionShape;
 use crate::world::BlockStateId;
@@ -26,11 +26,13 @@ impl CollisionShapeRegistry {
         state: BlockStateId,
         shape: CollisionShape,
     ) -> Result<(), ShapeRegistryError> {
-        if self.shapes.contains_key(&state) {
-            return Err(ShapeRegistryError::DuplicateState);
+        match self.shapes.entry(state) {
+            Entry::Vacant(entry) => {
+                entry.insert(shape);
+                Ok(())
+            }
+            Entry::Occupied(_) => Err(ShapeRegistryError::DuplicateState),
         }
-        self.shapes.insert(state, shape);
-        Ok(())
     }
 
     pub fn get(&self, state: BlockStateId) -> Option<&CollisionShape> {
