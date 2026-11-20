@@ -5,7 +5,7 @@
 - Implementation: Rust, from scratch; Android-first with desktop/CI validation.
 
 ## Current milestone
-**M2 — Client title-menu boot prototype + M3 resource foundation.** The desktop Vulkan UI boots into the original menu canvas. CI run `44741391989` on commit `4ed76b3a` passed Linux format, Clippy, tests, build and artifact upload, plus Android ARM64 compile-check. The older baseline had both platforms green on `78da7ce`. Generic AABB geometry, voxel DDA traversal, local multi-box collision shapes, and a generic swept-AABB movement resolver are implemented and tested. These are geometry foundations only: vanilla block-state mappings, obstacle collection, entity movement ordering and player behavior remain unverified.
+**M2 rendering prototype + M3 world/resource foundations, with an initial generic section-mesher prototype (not playable and not vanilla parity).** The desktop Vulkan UI boots into the original menu canvas. CI run `44741391989` on commit `4ed76b3a` passed Linux format, Clippy, tests, build and artifact upload, plus Android ARM64 compile-check. The older baseline had both platforms green on `78da7ce`. Generic AABB geometry, voxel DDA traversal, local multi-box collision shapes, and a generic swept-AABB movement resolver are implemented and tested. These are geometry foundations only: vanilla block-state mappings, obstacle collection, entity movement ordering and player behavior remain unverified.
 
 ## Project use
 - Private personal-use project; the user does not intend to share or distribute it. Prioritize their own Android/Linux workflows rather than public release requirements. Third-party license and provenance checks remain mandatory before code reuse.
@@ -99,3 +99,10 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 - Each section carries a change generation. Snapshots capture it so later mesh-result acceptance can reject stale results. This is inspired by PommeMC's mesh-job incarnation/generation approach but independently implemented; no Pomme source copied.
 - Unit tests cover snapshot reads, bounds, implicit sections, sparse snapshot immutability, dense Arc sharing/COW, dense iteration, and generation updates.
 - CI run `44761282645` on `860d2372` passed Linux format, lint, tests, build, artifact upload, and Android ARM64 compile-check. That green run predates snapshot/COW changes. Latest snapshot implementation validation is pending.
+
+
+## Initial chunk-mesh prototype (2026-11-20)
+- `src/chunk_mesh.rs` added as a generic full-opaque-cube mesher using `BlockSectionSnapshot` inputs and optional six-face neighbor snapshots. Output is local integer vertices, face tags, and indices.
+- It culls internal faces, retains boundaries when neighbor data is unavailable, and supports default-solid sections as well as sparse overrides.
+- Synthetic tests cover isolated cube, adjacent cubes, boundary neighbor culling, and a solid default section. This is a geometry prototype only: no model JSON, texture UVs, atlas, lighting/AO, transparency, fluids, partial block shapes, GPU upload, or Minecraft parity.
+- Latest code commit at documentation time: `e0f6382d8558fe599b9488c440b08054ed99b2ec`. CI for the mesher changes is pending; earlier snapshot/COW milestone run `44762052072` passed Linux and Android ARM64 after retrying an Android NDK download that initially ended with premature EOF.
