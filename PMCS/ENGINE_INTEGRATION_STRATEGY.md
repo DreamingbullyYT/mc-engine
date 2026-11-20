@@ -1,14 +1,14 @@
 # Modular Engine Integration & Parity Strategy
 
 ## Goal
-Build an independent, modular Minecraft Java Edition engine targeting 26.3, Android-first, with vanilla observable behavior as the priority. Study independent Rust projects and selectively reuse code only after license and provenance checks; otherwise independently implement the ideas.
+Build a modular Minecraft Java Edition engine targeting 26.3, Android-first, with vanilla observable behavior as the priority. We are no longer limited to independent reimplementation: selectively copy, adapt, and integrate proven components from existing Rust projects when this materially accelerates development and the exact license permits our intended private use. Keep attribution, notices, source/commit/file provenance, and license obligations intact. Prefer adaptation into our architecture over whole-engine merges.
 
 ## Integration policy
 1. Never merge entire engines or import broad dependency stacks without a review.
 2. For each candidate component, evaluate correctness evidence, performance, portability, maintainability, dependency cost, Android support, target-version fit, and license.
 3. Keep components behind narrow internal interfaces so alternatives can be swapped and tested.
-4. Reuse is allowed only when the component's exact license and provenance are known, compatible with our project's eventual distribution/license, and required notices are preserved. No code is imported while our own repository license remains unresolved.
-5. GPL/AGPL components may impose obligations on combined/distributed works. Treat them as research-only until a project-license decision and legal review. Do not take code from source-available/noncommercial projects for distribution.
+4. Reuse is allowed for this private, non-distributed project when the exact license, repository/commit, file provenance, and conditions for private use are understood. Preserve notices and track modifications. If distribution/publication ever becomes intended, perform a full compatibility review and choose/confirm the engine license before release. Do not treat private use as permission to violate license restrictions.
+5. GPL/AGPL code can generally be used and modified privately, but distribution triggers license obligations; track these and avoid distribution unless compliance is deliberately handled. Source-available/noncommercial restrictions must be read precisely: reuse only if private use is expressly permitted; otherwise request permission or use concepts only.
 6. Do not use Mojang-owned source, assets, binaries, or proprietary code as committed materials. Runtime assets must be obtained by the user through legitimate sources.
 
 ## Architecture approach
@@ -140,3 +140,4 @@ For each subsystem, compare the strongest relevant reference approaches, then:
 7. Record what changed, what was preserved, test results, and any unresolved parity gaps in PMCS.
 
 The target is the smallest maintainable implementation that provides the required behavior—not the fewest possible lines at any cost.
+\n\n## Strategy change — reuse-first (2026-11-20)\nThe user explicitly changed the approach: prioritize copying/adapting well-engineered existing components over building every subsystem from scratch. This is authorized for private personal use, subject to the exact license permitting that use, provenance/notice preservation, and avoiding restricted noncommercial/source-available terms that do not permit it. Favor focused modules, smallest useful dependency set, our architecture and tested behavior. No whole-engine merge. Any future publication/distribution requires renewed license compliance review. The next work is to audit candidate code and integrate one high-impact subsystem, not merely write research summaries.\n
