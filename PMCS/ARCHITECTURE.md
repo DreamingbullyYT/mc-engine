@@ -27,7 +27,8 @@ Game/world/simulation must not depend on winit, wgpu, Android, or OS APIs. Platf
 - `player`: controls, camera, raycast interaction, movement/collision.
 - `client`: state machine for title screen, world loading, pause, HUD, inventory, session.
 - `app`: bootstrap, state orchestration, shutdown.
-- `collision`: pure geometry and movement resolution over caller-supplied world-space obstacle AABBs. It does not own world access or decide block-state shapes; the world/player integration layer supplies validated shapes and handles unloaded chunks.
+- `collision`: pure geometry and movement resolution over caller-supplied world-space obstacle AABBs.
+- `collision_world`: read-only broadphase that gathers shape boxes from loaded world cells. It requires an explicit state-to-shape resolver and reports unloaded cells or missing mappings instead of silently treating them as empty.
 
 ## Modularization and compatibility rules
 - Use the planned subsystem boundaries as ownership boundaries, not a requirement to create a Cargo crate for every folder.
