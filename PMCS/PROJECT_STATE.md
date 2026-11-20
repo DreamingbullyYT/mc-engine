@@ -35,11 +35,12 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 - Triangle shader/draw and depth-tested cube are source-implemented; device-level runtime tests still pending.
 - Ray/AABB math and voxel traversal: implemented with tests; vanilla reach/selection rules are not reference-validated yet.
 - Generic collision shapes: empty/full/multi-box local shapes, world translation, overlap query, and tests are implemented; state mappings and vanilla collision behavior remain unverified.
-- Generic swept-AABB resolver in `src/collision.rs`: resolves one axis at a time (Y, X, Z), clamps motion at supplied world-space obstacles, preserves free-axis motion, and reports per-axis collision. Five geometry tests cover floor, wall, diagonal slide, negative direction, and unobstructed motion. It does not yet gather obstacles from World or claim vanilla entity-movement parity.
+- Generic swept-AABB resolver in `src/collision.rs`: resolves one axis at a time (Y, X, Z), clamps motion at supplied world-space obstacles, preserves free-axis motion, and reports per-axis collision. Five geometry tests cover floor, wall, diagonal slide, negative direction, and unobstructed motion.
+- Generic world broadphase in `src/collision_world.rs`: scans only block cells overlapped by a query AABB, resolves each BlockStateId through a caller-provided shape mapping, emits intersecting world-space boxes, and reports unloaded cells or missing mappings explicitly. Tests cover negative coordinates, empty shapes, missing mappings, out-of-range queries, and exact chunk-boundary contact. It does not define vanilla block-state mappings or claim vanilla movement parity.
 - Reference strengths and behavior-preserving optimization rules are documented in PMCS; no external engine source has been copied.
 
 ## Next
-1. Run Linux and Android CI for the new swept-AABB module; fix any failures before expanding it.
+1. Validate Linux and Android CI for the swept-AABB and world broadphase modules; fix any failures before expanding them.
 2. Add bounded obstacle gathering from loaded world blocks using an explicit block-state-to-shape resolver; preserve Unloaded as distinct from Known.
 3. Build validated Minecraft 26.3 state-to-collision-shape mappings and movement parity fixtures from controlled reference observations.
 4. Integrate player movement/camera only after collision ordering, step-height, border and unloaded-chunk behavior are validated.
