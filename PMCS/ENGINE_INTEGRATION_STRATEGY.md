@@ -141,3 +141,10 @@ For each subsystem, compare the strongest relevant reference approaches, then:
 
 The target is the smallest maintainable implementation that provides the required behavior—not the fewest possible lines at any cost.
 \n\n## Strategy change — reuse-first (2026-11-20)\nThe user explicitly changed the approach: prioritize copying/adapting well-engineered existing components over building every subsystem from scratch. This is authorized for private personal use, subject to the exact license permitting that use, provenance/notice preservation, and avoiding restricted noncommercial/source-available terms that do not permit it. Favor focused modules, smallest useful dependency set, our architecture and tested behavior. No whole-engine merge. Any future publication/distribution requires renewed license compliance review. The next work is to audit candidate code and integrate one high-impact subsystem, not merely write research summaries.\n
+
+
+## License-aware reuse decisions (2026-11-20)
+- MIT sources such as mcre-engine/mcre are preferred for focused code reuse because they preserve a simpler future licensing path; retain required copyright/license notices for any imported code.
+- GPL-3.0 sources such as PommeMC/Client are technically usable for this private modified project, but importing their code may require the combined derivative to be GPL when distributed. Do not import GPL code without recording the exact files/revision and license notices, and make the user aware of future distribution consequences.
+- Current section-storage optimization is independently written. It is a provisional hybrid sparse/dense representation; no Pomme source has been copied.
+- Every reused module must have a provenance entry: repository URL, exact commit, source file(s), SPDX/license, modifications, dependency changes, and tests validating behavior.
