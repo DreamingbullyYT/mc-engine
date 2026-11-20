@@ -37,6 +37,7 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 - Generic collision shapes: empty/full/multi-box local shapes, world translation, overlap query, and tests are implemented; state mappings and vanilla collision behavior remain unverified.
 - Generic swept-AABB resolver in `src/collision.rs`: resolves one axis at a time (Y, X, Z), clamps motion at supplied world-space obstacles, preserves free-axis motion, and reports per-axis collision. Five geometry tests cover floor, wall, diagonal slide, negative direction, and unobstructed motion.
 - Generic world broadphase in `src/collision_world.rs`: scans only block cells overlapped by a query AABB, resolves each BlockStateId through a caller-provided shape mapping, emits intersecting world-space boxes, and reports unloaded cells or missing mappings explicitly. Tests cover negative coordinates, empty shapes, missing mappings, out-of-range queries, and exact chunk-boundary contact. It does not define vanilla block-state mappings or claim vanilla movement parity.
+- Explicit `CollisionShapeRegistry` in `src/collision_shape_registry.rs` stores state-to-shape mappings, rejects duplicates, and differentiates an unregistered state from an explicitly empty shape. `collect_registered_obstacles` now connects it directly to broadphase.
 - Reference strengths and behavior-preserving optimization rules are documented in PMCS; no external engine source has been copied.
 
 ## Next
