@@ -79,7 +79,6 @@ fn block_range_coordinate(
     Ok(result)
 }
 
-
 /// Collect using the engine's explicit state-to-shape registry.
 pub fn collect_registered_obstacles(
     world: &World,
@@ -127,10 +126,14 @@ mod tests {
     fn registered_shapes_are_used_by_world_query() {
         let world = loaded_world(ChunkPos::new(0, 0), SOLID);
         let mut registry = crate::collision_shape_registry::CollisionShapeRegistry::new();
-        registry.register(SOLID, CollisionShape::full_cube()).unwrap();
+        registry
+            .register(SOLID, CollisionShape::full_cube())
+            .unwrap();
         let query = Aabb::new([0.1; 3], [0.9; 3]);
         assert_eq!(
-            collect_registered_obstacles(&world, query, &registry).unwrap().len(),
+            collect_registered_obstacles(&world, query, &registry)
+                .unwrap()
+                .len(),
             1
         );
     }
