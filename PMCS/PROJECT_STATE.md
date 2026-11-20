@@ -4,7 +4,7 @@
 - Repository: https://github.com/DreamingbullyYT/mc-engine
 - Project name: mc-engine
 - Engine implementation: from scratch
-- Primary implementation language: Rust (initial choice; validate with a small CI prototype)
+- Primary implementation language: Rust
 - Target platforms: Android and desktop development/test host
 - Android-first runtime priorities, but development and initial validation happen on desktop/CI.
 
@@ -36,13 +36,13 @@ Minecraft Java Edition 26.3 is the proposed baseline. Confirm version metadata, 
 - Desktop window/event-loop prototype
 - Prototype dependencies: wgpu 30.0.2 (Vulkan + WGSL only), winit 0.30.13
 - CI includes Android ARM64 cross-compilation; earlier CI fixes addressed Wayland system dependency and obsolete Android SDK `tools` package.
-- Vulkan-only renderer prototype: adapter discovery, adapter details/limits logging, logical device request, and a backend-selection unit test.
-- Renderer format failure identified in CI (long line in `src/renderer.rs`) and fixed in commit `9a41918` (2026-11-20). A fresh CI run is queued for that fix; do not treat Vulkan code as validated until both Linux and Android checks pass.
+- Vulkan-only renderer prototype: adapter discovery, adapter details/limits logging, logical device request, and backend-selection unit test.
+- CI identified wgpu 30 API mismatches: `InstanceDescriptor` constructor, `apply_limit_buckets`, and the associated `enabled_backend_features()` function. Fixed in commit `398377b` (2026-11-20). Fresh CI is queued; don't consider Vulkan validated until Linux and Android pass.
 
 ## Immediate next steps
-1. Confirm CI for commit `9a41918` passes Linux and Android ARM64.
+1. Confirm CI for commit `398377b` passes Linux and Android ARM64.
 2. If CI fails, inspect logs and fix before adding rendering functionality.
-3. Connect the window to Vulkan surface; configure swapchain; render clear color.
+3. Connect the window to a Vulkan surface; configure swapchain; render clear color.
 4. Render a triangle; handle resize/surface recreation.
 5. Test runtime on Android device and record GPU/API capability.
 6. Verify target-version technical requirements and licensing constraints.
