@@ -62,3 +62,9 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 4. Define loaded/unloaded chunk edge policy and validate it against reference behavior.
 5. Integrate player movement only after axis order, step-height, border and unloaded-chunk behavior are validated.
 6. Profile Android/Linux and remove duplicated code only when tests prove behavior unchanged.
+
+
+## CI follow-up (2026-11-20)
+- Run `44751617010` on commit `287d8b4`: Android ARM64 compile-check **passed**; Linux format **passed**, Clippy failed because Rust 1.100 flags `chunks_exact(3)` and `chunks_exact(2)` as `chunks_exact_to_as_chunks` under `-D warnings` in PNG RGB/GrayscaleAlpha conversion.
+- Fixed conversion loops to use `slice::as_chunks::<3>().0` and `as_chunks::<2>().0` in commit `f5c392bbdbfe059460437f1fc12d60d541d221c6`. This is a behavior-preserving idiom change; next CI run must verify Linux lint/tests/build and Android compile again.
+- Temporary rustfmt automation was removed; no persistent auto-format workflow was added.
