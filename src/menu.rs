@@ -333,7 +333,7 @@ mod tests {
     #[test]
     fn options_toggle_and_done_return_to_title() {
         let mut menu = Menu::new();
-        let (x, y) = (480.0, 237.0);
+        let (x, y) = (480.0, 346.0);
         menu.click(960, 540, x, y);
         assert_eq!(menu.screen, Screen::Options);
         let button = menu.buttons(960, 540)[0];
