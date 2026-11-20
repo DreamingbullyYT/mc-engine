@@ -39,6 +39,7 @@
 - [x] Generic block-local multi-AABB collision shapes (not yet mapped to vanilla block states)
 - [x] Generic swept-AABB axis resolution and sliding (not yet vanilla entity-movement parity)
 - [x] Generic collision obstacle gathering from loaded world cells with explicit state-shape resolver and unloaded/missing-state errors
+- [x] Explicit state-to-shape registry with missing vs empty-state distinction
 - [ ] Vanilla collision-shape mapping and chunk-boundary policy
 - [ ] Vanilla block-state-to-collision-shape mapping from reference observations
 - [ ] Vanilla movement ordering, step height, border and unloaded-chunk behavior
