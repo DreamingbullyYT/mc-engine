@@ -368,8 +368,7 @@ impl Canvas {
     fn image_cover(&mut self, image: &crate::assets::ImageData) {
         let source_w = image.width as usize;
         let source_h = image.height as usize;
-        let scale = (self.width as f64 / source_w as f64)
-            .max(self.height as f64 / source_h as f64);
+        let scale = (self.width as f64 / source_w as f64).max(self.height as f64 / source_h as f64);
         let drawn_w = (source_w as f64 * scale).round() as usize;
         let drawn_h = (source_h as f64 * scale).round() as usize;
         let crop_x = drawn_w.saturating_sub(self.width) / 2;
@@ -711,7 +710,10 @@ mod tests {
             height: 0,
             rgba: vec![],
         };
-        assert_eq!(menu.draw(16, 9), menu.draw_with_background(16, 9, Some(&invalid)));
+        assert_eq!(
+            menu.draw(16, 9),
+            menu.draw_with_background(16, 9, Some(&invalid))
+        );
     }
 
     #[test]
