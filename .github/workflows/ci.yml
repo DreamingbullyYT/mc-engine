@@ -28,6 +28,12 @@ jobs:
         run: cargo test --workspace
       - name: Build
         run: cargo build --workspace
+      - name: Upload Linux debug executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: mc-engine-linux-debug
+          path: target/debug/mc-engine
+          retention-days: 7
 
   android-aarch64:
     name: Android ARM64 compile check
