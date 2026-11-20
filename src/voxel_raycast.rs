@@ -50,7 +50,15 @@ pub fn raycast_voxels(
         Some(pos) => pos,
         None => return VoxelRayResult::Miss,
     };
-    let step = dir.map(|v| if v > 0.0 { 1 } else if v < 0.0 { -1 } else { 0 });
+    let step = dir.map(|v| {
+        if v > 0.0 {
+            1
+        } else if v < 0.0 {
+            -1
+        } else {
+            0
+        }
+    });
     let mut t_delta = [f64::INFINITY; 3];
     let mut t_max = [f64::INFINITY; 3];
     for axis in 0..3 {
@@ -116,7 +124,11 @@ fn to_block_pos(position: [f64; 3]) -> Option<BlockPos> {
     if coords.iter().any(|v| *v < i32::MIN as f64 || *v > i32::MAX as f64) {
         return None;
     }
-    Some(BlockPos::new(coords[0] as i32, coords[1] as i32, coords[2] as i32))
+    Some(BlockPos::new(
+        coords[0] as i32,
+        coords[1] as i32,
+        coords[2] as i32,
+    ))
 }
 
 fn cell_component(pos: BlockPos, axis: usize) -> i32 {
@@ -161,7 +173,13 @@ mod tests {
             position: BlockPos::new(3, 1, 0),
             state: STONE,
         });
-        let result = raycast_voxels(&world, [0.5, 1.5, 0.5], [1.0, 0.0, 0.0], 5.0, |s| s == STONE);
+        let result = raycast_voxels(
+            &world,
+            [0.5, 1.5, 0.5],
+            [1.0, 0.0, 0.0],
+            5.0,
+            |s| s == STONE,
+        );
         let VoxelRayResult::Hit(hit) = result else { panic!("expected hit") };
         assert_eq!(hit.block, BlockPos::new(3, 1, 0));
         assert_eq!(hit.distance, 2.5);
@@ -176,7 +194,13 @@ mod tests {
             position: BlockPos::new(-2, 0, 0),
             state: STONE,
         });
-        let result = raycast_voxels(&world, [0.25, 0.5, 0.5], [-1.0, 0.0, 0.0], 4.0, |s| s == STONE);
+        let result = raycast_voxels(
+            &world,
+            [0.25, 0.5, 0.5],
+            [-1.0, 0.0, 0.0],
+            4.0,
+            |s| s == STONE,
+        );
         let VoxelRayResult::Hit(hit) = result else { panic!("expected hit") };
         assert_eq!(hit.block, BlockPos::new(-2, 0, 0));
         assert_eq!(hit.face_normal, [1, 0, 0]);
@@ -216,7 +240,15 @@ mod tests {
             position: BlockPos::new(0, 0, 0),
             state: STONE,
         });
-        let VoxelRayResult::Hit(hit) = raycast_voxels(&world, [0.5; 3], [0.0, 1.0, 0.0], 2.0, |_| true) else { panic!("expected hit") };
+        let VoxelRayResult::Hit(hit) = raycast_voxels(
+            &world,
+            [0.5; 3],
+            [0.0, 1.0, 0.0],
+            2.0,
+            |_| true,
+        ) else {
+            panic!("expected hit")
+        };
         assert_eq!(hit.distance, 0.0);
         assert_eq!(hit.face_normal, [0, 0, 0]);
     }
