@@ -29,6 +29,7 @@ Game/world/simulation must not depend on winit, wgpu, Android, or OS APIs. Platf
 - `app`: bootstrap, state orchestration, shutdown.
 - `collision`: pure geometry and movement resolution over caller-supplied world-space obstacle AABBs.
 - `collision_world`: read-only broadphase that gathers shape boxes from loaded world cells. It requires an explicit state-to-shape resolver and reports unloaded cells or missing mappings instead of silently treating them as empty.
+- `collision_shape_registry`: explicit mapping from block-state IDs to immutable local collision shapes; missing entries are distinct from registered empty shapes.
 
 ## Modularization and compatibility rules
 - Use the planned subsystem boundaries as ownership boundaries, not a requirement to create a Cargo crate for every folder.
