@@ -41,10 +41,12 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 - Reference strengths and behavior-preserving optimization rules are documented in PMCS; no external engine source has been copied.
 
 ## Latest CI verification
-- CI run `44735501065` on commit `c5b9c9f2acecea3df23f6cb42aa64fd2a3b7a4e2`: Linux **success** and Android ARM64 compile check **success**. This resolves the formatting failures from the previous collision-registry test commits.
+- CI run `44735501065` on commit `c5b9c9f2acecea3df23f6cb42aa64fd2a3b7a4e2`: Linux **success** and Android ARM64 compile check **success**.
+- Commit `dfa8e638731c079a8ea7d7872a3412884867cfd9`: Linux format check failed due solely to `rustfmt` import ordering in `collision_shape_registry.rs`; Android ARM64 compile check passed. Fixed in commit `4d4600b597ae76c9ee0fe6cfc3e3c6bd6b379402`; CI for this fix is pending.
+- Reference validation workflow run `44736991238` successfully downloaded and verified official Minecraft 26.3 metadata/client and inspected it. Asset download was skipped (optional); this is reference-validation infrastructure, not gameplay parity proof.
 
 ## Next
-1. Verify CI for the latest single-lookup registry optimization.
+1. Verify CI for the rustfmt-only fix `4d4600b597ae76c9ee0fe6cfc3e3c6bd6b379402`.
 2. Establish validated Minecraft 26.3 state-to-collision-shape fixtures; avoid invented state IDs or shapes.
 3. Add reference-based collision parity tests and define explicit loaded/unloaded chunk edge policy.
 4. Integrate player movement only after axis order, step-height, border and unloaded-chunk behavior are validated.
