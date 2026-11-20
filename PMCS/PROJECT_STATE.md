@@ -5,7 +5,7 @@
 - Implementation: Rust, from scratch; Android-first with desktop/CI validation.
 
 ## Current milestone
-**M2 — Vulkan rendering prototype.** Desktop Vulkan lifecycle, surface/swapchain, clear pass, triangle, and depth-tested colored cube are in source. CI has now verified the world foundations on Linux and Android ARM64. Generic ray/AABB geometry, voxel DDA traversal, and local multi-box collision-shape primitives have been added; vanilla targeting and collision semantics are not yet verified. The current CI has verified Android ARM64 compilation on commit `6445e41`; Linux was blocked by rustfmt differences in the newly added collision-shape tests and a DDA test, now corrected in later commits. Latest commits are awaiting CI.
+**M2 — Vulkan rendering prototype.** Desktop Vulkan lifecycle, surface/swapchain, clear pass, triangle, and depth-tested colored cube are in source. Linux and Android ARM64 compile checks are green on commit `78da7ce`. Generic AABB geometry, voxel DDA traversal, local multi-box collision shapes, and a generic swept-AABB movement resolver are implemented and tested. These are geometry foundations only: vanilla block-state mappings, obstacle collection, entity movement ordering and player behavior remain unverified.
 
 ## Objective
 Build a playable vanilla Minecraft Java Edition experience first. The custom modding API is deferred until vanilla is playable.
@@ -26,17 +26,18 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 
 ## Verified
 - Rust bootstrap, desktop lifecycle, platform boundary.
-- CI run 44708854067 on commit `8ea2884`: Linux **success**, Android ARM64 **success**. Linux tests: 22 passed.
+- CI run 44720472026 on commit `78da7ce9257fd6c1149be8ee74f2e1bdbb63128b`: Linux **success** (format, Clippy, tests, build), Android ARM64 **success** (compile check).
 - Public foundations: AABB, world coordinates, event-driven sparse chunk world, named block registry, float parity comparison helper.
 - Vulkan adapter/device, window surface/swapchain, clear and resize configuration.
 - Triangle shader/draw and depth-tested cube are source-implemented; device-level runtime tests still pending.
 - Ray/AABB math and voxel traversal: implemented with tests; vanilla reach/selection rules are not reference-validated yet.
-- Generic collision shapes: empty/full/multi-box local shapes, world translation, overlap query, and five tests are implemented; state mappings and vanilla collision behavior remain unverified.
+- Generic collision shapes: empty/full/multi-box local shapes, world translation, overlap query, and tests are implemented; state mappings and vanilla collision behavior remain unverified.
+- Generic swept-AABB resolver in `src/collision.rs`: resolves one axis at a time (Y, X, Z), clamps motion at supplied world-space obstacles, preserves free-axis motion, and reports per-axis collision. Five geometry tests cover floor, wall, diagonal slide, negative direction, and unobstructed motion. It does not yet gather obstacles from World or claim vanilla entity-movement parity.
 - Reference strengths and behavior-preserving optimization rules are documented in PMCS; no external engine source has been copied.
 
 ## Next
-1. Map observed block states to local collision shapes using controlled Minecraft 26.3 reference observations.
-2. Add swept-AABB player movement and collision resolution against loaded world blocks, without changing existing public contracts/hooks.
-3. Camera/player movement and Android runtime lifecycle integration.
-4. Build parity fixtures for collision, targeting, and movement from controlled reference observations.
+1. Run Linux and Android CI for the new swept-AABB module; fix any failures before expanding it.
+2. Add bounded obstacle gathering from loaded world blocks using an explicit block-state-to-shape resolver; preserve Unloaded as distinct from Known.
+3. Build validated Minecraft 26.3 state-to-collision-shape mappings and movement parity fixtures from controlled reference observations.
+4. Integrate player movement/camera only after collision ordering, step-height, border and unloaded-chunk behavior are validated.
 5. Profile Android/Linux and remove duplicated code only when tests prove behavior is unchanged.
