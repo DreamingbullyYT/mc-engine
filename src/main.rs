@@ -2,6 +2,7 @@ pub mod aabb;
 pub mod block_registry;
 pub mod collision;
 pub mod collision_shape;
+pub mod collision_world;
 pub mod parity;
 mod platform;
 pub mod raycast;
