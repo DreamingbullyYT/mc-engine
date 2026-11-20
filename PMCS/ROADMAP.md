@@ -12,18 +12,17 @@
 
 ## M1 — Buildable skeleton
 - [x] Rust scaffold
-- [x] CI format, lint, tests, build (currently needs CI revalidation after lint failure)
+- [x] CI format, lint, tests, build
 - [ ] Logging/config/error handling
 - [x] Platform abstraction
 - [x] Desktop startup/shutdown
 
 ## M2 — Rendering prototype
 - [x] Desktop window and lifecycle
-- [x] Vulkan adapter/device CI
+- [x] Vulkan-only adapter/device CI
 - [x] Surface/swapchain + clear
 - [x] Triangle draw
 - [x] Depth-tested colored cube source implementation
-- [ ] CI verification of cube + foundations
 - [ ] Camera and controls
 - [ ] Frame pacing
 - [ ] Robust surface recovery
@@ -31,7 +30,11 @@
 - [ ] Textured cube
 
 ## M3 — Playable vanilla foundation
-- [ ] Parity harness and reference evidence ledger\n- [x] Initial world state/event model (CI pending; behavior not yet reference-validated)\n- [x] Initial named block registry (runtime IDs; CI pending, not vanilla registry parity)\n- [x] Float parity comparison utility with absolute/relative tolerance (reference fixtures still needed)
+- [ ] Parity harness and reference evidence ledger
+- [x] Initial world state/event model (not yet reference-validated)
+- [x] Initial named block registry (runtime IDs; not vanilla registry parity)
+- [x] Float parity comparison utility (reference fixtures still needed)
+- [x] Generic AABB ray-intersection math (not Minecraft targeting parity)
 - [ ] Asset/resource loading
 - [ ] Block/state representation
 - [ ] Chunk storage and mesh generation
