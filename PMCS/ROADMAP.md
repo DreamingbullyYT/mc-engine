@@ -17,7 +17,7 @@
 
 ## M2 — Window and rendering prototype
 - [ ] Window/input initialization on development host
-- [ ] GPU/device capability detection
+- [x] GPU/device capability detection (Vulkan adapter/device prototype; CI verification pending)
 - [ ] Clear screen
 - [ ] Render triangle
 - [ ] Render textured cube
