@@ -4,7 +4,8 @@
 - [x] Create repository
 - [x] Establish initial project rules and PMCS
 - [x] Confirm reference strategy (official metadata/CDN; temporary verified downloads)
-- [ ] Validate baseline version and graphics/platform prototype
+- [x] Validate Minecraft 26.3 metadata and client reference in CI
+- [ ] Validate graphics/platform prototype (CI dependency checks in progress)
 - [ ] Validate language/toolchain and graphics/platform prototype (draft in PMCS/TECHNICAL_BASELINE.md)
 
 ## M1 — Buildable skeleton
