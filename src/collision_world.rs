@@ -124,6 +124,31 @@ mod tests {
     }
 
     #[test]
+    fn registered_shapes_are_used_by_world_query() {
+        let world = loaded_world(ChunkPos::new(0, 0), SOLID);
+        let mut registry = crate::collision_shape_registry::CollisionShapeRegistry::new();
+        registry.register(SOLID, CollisionShape::full_cube()).unwrap();
+        let query = Aabb::new([0.1; 3], [0.9; 3]);
+        assert_eq!(
+            collect_registered_obstacles(&world, query, &registry).unwrap().len(),
+            1
+        );
+    }
+
+    #[test]
+    fn registered_empty_shape_is_not_a_missing_mapping() {
+        let world = loaded_world(ChunkPos::new(0, 0), AIR);
+        let mut registry = crate::collision_shape_registry::CollisionShapeRegistry::new();
+        registry.register(AIR, CollisionShape::empty()).unwrap();
+        let query = Aabb::new([0.1; 3], [0.9; 3]);
+        assert!(
+            collect_registered_obstacles(&world, query, &registry)
+                .unwrap()
+                .is_empty()
+        );
+    }
+
+    #[test]
     fn unloaded_chunks_are_not_treated_as_empty() {
         let world = World::new();
         let empty = CollisionShape::empty();
