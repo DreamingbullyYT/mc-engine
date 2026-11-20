@@ -1,0 +1,37 @@
+# Vanilla reference study / reverse engineering notes
+
+## Rules
+- Study observable behavior, not source-code copying or reconstruction of Mojang internals.
+- Record version, platform, exact test setup, inputs, outputs, screenshots/logs and confidence.
+- Build our own independent implementation and tests; assets are not bundled or redistributed.
+- Mark assumptions explicitly; don't call behavior verified until reproduced against the reference client.
+
+## Baseline target
+Minecraft Java Edition 26.3 (target). Exact version/build and test environment should be recorded per observation.
+
+## First subsystem: world coordinates
+
+### Working model to validate
+- A block occupies a unit cell and world-to-block conversion uses floor (important for negative coordinates).
+- Chunk width/depth are 16 blocks; chunk index uses floor division and local coordinate is a non-negative remainder.
+- Vertical section slicing uses 16-block sections and a non-negative local Y remainder.
+
+### Independent implementation status
+Implemented in `src/world_coords.rs`: float-to-block floor, block-to-chunk mapping, local chunk coordinate, section-local Y. Boundary tests cover -17, -16, -1, 0, 15, 16 and fractional negatives.
+
+### Reference test plan
+1. Use a flat test world and coordinates around 0, 15/16, -1/-16/-17.
+2. Observe block targeting/placement and chunk transitions (debug/F3 coordinates if available).
+3. Confirm player movement crosses boundaries without a one-block discontinuity.
+4. Record any version-specific differences and revise tests only with evidence.
+
+## Next studies
+- Block state representation and placement/face rules.
+- Player dimensions, collision, gravity, jump and movement speed.
+- Chunk section storage and block render visibility.
+- Lighting and biome/world generation after the core test harness exists.
+
+## Evidence ledger
+| Date | Version | Subject | Result | Confidence |
+|---|---|---|---|---|
+| 2026-11-20 | Target 26.3 (not yet runtime-verified) | Coordinate conventions | Independent unit tests added; vanilla reference observation pending | Hypothesis |
