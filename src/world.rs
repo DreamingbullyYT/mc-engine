@@ -116,11 +116,11 @@ impl ChunkSection {
             SectionStorage::Dense(states) => states[index as usize] = state,
         }
 
-        if matches!(self.storage, SectionStorage::Sparse(_))
+        if matches!(&self.storage, SectionStorage::Sparse(_))
             && self.non_default_count > SPARSE_TO_DENSE_THRESHOLD
         {
             self.promote_to_dense();
-        } else if matches!(self.storage, SectionStorage::Dense(_))
+        } else if matches!(&self.storage, SectionStorage::Dense(_))
             && self.non_default_count <= SPARSE_TO_DENSE_THRESHOLD
         {
             self.demote_to_sparse();
@@ -145,7 +145,9 @@ impl ChunkSection {
         let overrides = states
             .iter()
             .enumerate()
-            .filter_map(|(index, &state)| (state != self.default_state).then_some((index as u16, state)))
+            .filter_map(|(index, &state)| {
+                (state != self.default_state).then_some((index as u16, state))
+            })
             .collect();
         self.storage = SectionStorage::Sparse(overrides);
     }
