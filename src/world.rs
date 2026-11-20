@@ -511,6 +511,9 @@ mod tests {
             panic!("section should be dense after threshold promotion");
         };
         assert!(Arc::ptr_eq(world_states, snapshot_states));
+        let mut enumerated = 0;
+        snapshot.for_each_non_default(|_, _| enumerated += 1);
+        assert_eq!(enumerated, SPARSE_TO_DENSE_THRESHOLD + 1);
 
         world.apply(WorldEvent::BlockSet {
             position: BlockPos::new(0, 0, 0),
