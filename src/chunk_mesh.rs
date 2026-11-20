@@ -113,9 +113,7 @@ fn append_block_faces(
     let y = ((index >> 8) & 15) as u8;
 
     for face in FACES {
-        if sample_face_neighbor(center, neighbors, face, x, y, z)
-            .is_some_and(is_full_opaque_cube)
-        {
+        if sample_face_neighbor(center, neighbors, face, x, y, z).is_some_and(is_full_opaque_cube) {
             continue;
         }
         append_quad(mesh, state, face, x, y, z);
@@ -216,7 +214,11 @@ mod tests {
         assert_eq!(mesh.quad_count(), 6);
         assert_eq!(mesh.vertices.len(), 24);
         assert_eq!(mesh.indices.len(), 36);
-        assert!(FACES.iter().all(|face| mesh.vertices.iter().any(|v| v.face == *face)));
+        assert!(
+            FACES
+                .iter()
+                .all(|face| mesh.vertices.iter().any(|v| v.face == *face))
+        );
     }
 
     #[test]
@@ -252,11 +254,8 @@ mod tests {
             state: SOLID,
         });
         let center = snapshot(&world, center_pos, 0);
-        let mesh_without_neighbor = build_section_mesh(
-            &center,
-            &SectionNeighbors::default(),
-            opaque,
-        );
+        let mesh_without_neighbor =
+            build_section_mesh(&center, &SectionNeighbors::default(), opaque);
         assert_eq!(mesh_without_neighbor.quad_count(), 6);
 
         let neighbors = SectionNeighbors {
@@ -265,7 +264,12 @@ mod tests {
         };
         let mesh_with_neighbor = build_section_mesh(&center, &neighbors, opaque);
         assert_eq!(mesh_with_neighbor.quad_count(), 5);
-        assert!(!mesh_with_neighbor.vertices.iter().any(|vertex| vertex.face == Face::West));
+        assert!(
+            !mesh_with_neighbor
+                .vertices
+                .iter()
+                .any(|vertex| vertex.face == Face::West)
+        );
     }
 
     #[test]
