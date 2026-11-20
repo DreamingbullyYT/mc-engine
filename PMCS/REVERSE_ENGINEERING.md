@@ -25,17 +25,18 @@ Implemented in `src/world_coords.rs`: float-to-block floor, block-to-chunk mappi
 3. Confirm player movement crosses boundaries without a one-block discontinuity.
 4. Record any version-specific differences and revise tests only with evidence.
 
-## Next studies
-- Block state representation and placement/face rules.
-- Player dimensions, collision, gravity, jump and movement speed.
-- Chunk section storage and block render visibility.
-- Lighting and biome/world generation after the core test harness exists.
+## Geometry / ray testing
+- Added a generic slab-based ray/AABB intersection helper in `src/raycast.rs`.
+- Directions are normalized internally; hit distance is world-space units.
+- Returns the closest nonnegative intersection; rays starting inside return the exit hit.
+- Parallel axes outside a box slab miss; grazing edges are accepted by this math helper.
+- These semantics are unit-tested but **not asserted to match Minecraft's block selection behavior**.
 
 ## Evidence ledger
 | Date | Version | Subject | Result | Confidence |
 |---|---|---|---|---|
 | 2026-11-20 | Target 26.3 (not yet runtime-verified) | Coordinate conventions | Independent unit tests added; vanilla reference observation pending | Hypothesis |
-
+| 2026-11-20 | Target 26.3 (not yet runtime-verified) | Ray/AABB math | Geometry tests pass locally in design; vanilla reach/selection semantics untested | Implementation test |
 
 ## World storage foundation — 2026-11-20
 - Implemented independent event-driven world state in `src/world.rs`.
