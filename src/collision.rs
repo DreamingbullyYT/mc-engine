@@ -48,7 +48,11 @@ pub fn resolve_movement(bounds: Aabb, requested: [f64; 3], obstacles: &[Aabb]) -
         bounds = bounds.translated(delta);
     }
 
-    MovementResult { bounds, applied, collided }
+    MovementResult {
+        bounds,
+        applied,
+        collided,
+    }
 }
 
 #[cfg(test)]
