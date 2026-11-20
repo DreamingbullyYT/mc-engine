@@ -89,5 +89,13 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 - Audited PommeMC/Client at `b262c8a38b268214474b05f93cc702217afba502` (GPL-3.0): inspected chunk/section storage, mesher, mesh-source, and mesh scheduling. Key strengths include palette sections, dirty generations, stale-job incarnation checks, neighbor readiness, and clear mesher/resource-source boundary. No Pomme code imported yet due GPL implications for any future distribution.
 - Audited mcre-engine/mcre at `25eea2355d51775278a5dec4492e33edcf82eb94` (MIT): inspected resource-pack loading, metadata, merge, model resolution/baking, and interning. No code imported yet; full crate dependency graph is too broad for a focused integration.
 - Implemented adaptive sparse/dense storage in `src/world.rs`: sparse overrides through 512 non-default states; dense 4096-entry section after threshold; demotes at 512 or fewer and removes empty sections. Regression tests exercise promotion, dense reads, demotion, and reclamation. This is our own implementation, not vanilla palette format/parity.
-- New commit: `03c223108a32bd29c667515d6df710a800d916e6`. CI has not yet validated this commit.
+- This milestone has since expanded to immutable section snapshots, Arc-backed dense data with copy-on-write, section generations, and tests for snapshot stability and dense iteration. Latest code commit at this PMCS update: `9ebdc1ef405573f0b0f281f5af0db76811704a56`; CI is pending.
 - Prior reuse audit CI run `44760188039` had Android ARM64 compile success; Linux failed only rustfmt diffs in menu/background files from earlier commits. Those formatting diffs are being corrected in the follow-up commit.
+
+
+## Mesh-job boundary groundwork (2026-11-20)
+- `World::section_snapshot(chunk, section_y)` returns an immutable owned snapshot for any section of a loaded chunk, including implicit/default-only sections. Unloaded chunks return `None`.
+- `BlockSectionSnapshot` exposes local/index reads and iteration of only non-default entries, while preserving sparse/dense representation. Dense snapshots share an `Arc` and writes use copy-on-write; sparse snapshots copy their map.
+- Each section carries a change generation. Snapshots capture it so later mesh-result acceptance can reject stale results. This is inspired by PommeMC's mesh-job incarnation/generation approach but independently implemented; no Pomme source copied.
+- Unit tests cover snapshot reads, bounds, implicit sections, sparse snapshot immutability, dense Arc sharing/COW, dense iteration, and generation updates.
+- CI run `44761282645` on `860d2372` passed Linux format, lint, tests, build, artifact upload, and Android ARM64 compile-check. That green run predates snapshot/COW changes. Latest snapshot implementation validation is pending.
