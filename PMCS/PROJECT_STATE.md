@@ -11,7 +11,7 @@
 ## Current milestone
 **M0 — Definition and repository bootstrap / graphics prototype validation**
 
-Rust bootstrap and desktop window prototype are in place. Vulkan adapter/device code passed CI. The next prototype now creates a window-compatible Vulkan surface and clears each frame; this is awaiting CI validation.
+Rust bootstrap, desktop window lifecycle, Vulkan adapter/device, window surface, swapchain configuration, and clear pass are implemented. Linux and Android ARM64 CI passed for the surface/clear milestone. A first triangle pipeline/draw has just been added and awaits CI.
 
 ## Current objective
 Build a playable vanilla Minecraft Java Edition experience first. The custom modding API is deferred until the vanilla engine is playable and validated.
@@ -34,15 +34,15 @@ Minecraft Java Edition 26.3 is the proposed baseline. Confirm version metadata, 
 - CI workflow: format, clippy, tests, build; Android ARM64 crosscompile.
 - Vulkan-only adapter/device initialization, API usage fixed for wgpu 30.0.2.
 - Commit `398377b` CI passed (Linux checks and Android ARM64 compile).
-- Renderer now creates a window-compatible surface, configures it, clears to a dark blue color, and presents frames.
-- Desktop event loop requests redraws and handles resize; Android runtime entry remains pending.
-- Surface/clear implementation commits: `17e3ec9`, `5eb05c9`, `ced2af9`; latest CI is pending.
+- Window-compatible Vulkan surface, configuration, clear-color pass, resize updates and frame presentation.
+- CI run `44692270044` on commit `4bd63c5` passed Linux format/lint/test/build and Android ARM64 compile.
+- Initial WGSL triangle shader and render pipeline added in commit `9f6b80f`; its CI validation is pending.
+- Android runtime entry/lifecycle integration remains pending.
 
 ## Immediate next steps
-1. Verify CI for surface + clear implementation on Linux and Android ARM64.
+1. Verify CI for the first triangle pipeline on Linux and Android ARM64.
 2. Fix any compile/lint errors and rerun CI.
-3. Add a simple triangle pipeline and draw it.
-4. Handle surface lost/outdated recovery and frame pacing.
-5. Test runtime on Android device; integrate Android lifecycle/window surface.
-6. Verify target-version technical requirements and licensing constraints.
-7. Begin vanilla parity specification.
+3. Add surface lost/outdated recovery and frame pacing.
+4. Test runtime on Android device; integrate Android lifecycle/window surface.
+5. Verify target-version technical requirements and licensing constraints.
+6. Begin vanilla parity specification.
