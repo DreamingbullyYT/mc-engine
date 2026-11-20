@@ -10,7 +10,10 @@ use crate::world::{BlockLookup, BlockPos, BlockStateId, World};
 pub enum ObstacleQueryError {
     QueryOutsideWorldBounds,
     UnloadedBlock(BlockPos),
-    MissingCollisionShape { position: BlockPos, state: BlockStateId },
+    MissingCollisionShape {
+        position: BlockPos,
+        state: BlockStateId,
+    },
 }
 
 /// Collect world-space collision boxes intersecting the query.
@@ -41,9 +44,8 @@ where
                         return Err(ObstacleQueryError::UnloadedBlock(position));
                     }
                 };
-                let shape = shape_for_state(state).ok_or(
-                    ObstacleQueryError::MissingCollisionShape { position, state },
-                )?;
+                let shape = shape_for_state(state)
+                    .ok_or(ObstacleQueryError::MissingCollisionShape { position, state })?;
                 let offset = [x as f64, y as f64, z as f64];
                 for local_box in shape.boxes() {
                     let world_box = local_box.translated(offset);
@@ -69,10 +71,7 @@ fn block_range_coordinate(
         } else {
             point[axis].floor()
         };
-        if !coordinate.is_finite()
-            || coordinate < i32::MIN as f64
-            || coordinate > i32::MAX as f64
-        {
+        if !coordinate.is_finite() || coordinate < i32::MIN as f64 || coordinate > i32::MAX as f64 {
             return Err(ObstacleQueryError::QueryOutsideWorldBounds);
         }
         result[axis] = coordinate as i32;
@@ -143,9 +142,11 @@ mod tests {
         let world = loaded_world(ChunkPos::new(0, 0), AIR);
         let empty = CollisionShape::empty();
         let query = Aabb::new([0.1; 3], [0.9; 3]);
-        assert!(collect_obstacles(&world, query, |_| Some(&empty))
-            .unwrap()
-            .is_empty());
+        assert!(
+            collect_obstacles(&world, query, |_| Some(&empty))
+                .unwrap()
+                .is_empty()
+        );
     }
 
     #[test]
