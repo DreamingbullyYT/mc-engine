@@ -107,29 +107,48 @@ mod tests {
 
     #[test]
     fn parses_simple_cube_model_with_default_fields() {
-        let model: BlockModelJson = serde_json::from_str(r##"{
-            "textures": {"all":"minecraft:block/stone"},
-            "elements": [{
-                "from":[0,0,0], "to":[16,16,16],
-                "faces":{"north":{"texture":"#all"},"south":{"texture":"#all"}}
-            }]
-        }"##,\n        )\n        .unwrap();
+        let model: BlockModelJson = serde_json::from_str(
+            r##"{
+                "textures": {"all":"minecraft:block/stone"},
+                "elements": [{
+                    "from":[0,0,0], "to":[16,16,16],
+                    "faces":{"north":{"texture":"#all"},"south":{"texture":"#all"}}
+                }]
+            }"##,
+        )
+        .unwrap();
         assert!(model.ambientocclusion);
-        assert_eq!(model.elements[0].shade, true);
+        assert!(model.elements[0].shade);
         assert_eq!(model.elements[0].faces["north"].rotation, 0);
-        assert_eq!(\n            resolve_texture(&model, "#all").unwrap(),\n            "minecraft:block/stone"\n        );
+        assert_eq!(
+            resolve_texture(&model, "#all").unwrap(),
+            "minecraft:block/stone"
+        );
     }
 
     #[test]
     fn resolves_texture_aliases_and_detects_cycles() {
-        let model: BlockModelJson = serde_json::from_str(r##"{
-            "textures":{"side":"#base","base":"minecraft:block/dirt"}
-        }"##).unwrap();
-        assert_eq!(\n            resolve_texture(&model, "#side").unwrap(),\n            "minecraft:block/dirt"\n        );
-        let cyclic: BlockModelJson = serde_json::from_str(\n            r##"{
-            "textures":{"a":"#b","b":"#a"}
-        }"##).unwrap();
-        assert_eq!(resolve_texture(&cyclic, "#a"), Err(TextureResolveError::Cycle("a".into())));
+        let model: BlockModelJson = serde_json::from_str(
+            r##"{
+                "textures":{"side":"#base","base":"minecraft:block/dirt"}
+            }"##,
+        )
+        .unwrap();
+        assert_eq!(
+            resolve_texture(&model, "#side").unwrap(),
+            "minecraft:block/dirt"
+        );
+
+        let cyclic: BlockModelJson = serde_json::from_str(
+            r##"{
+                "textures":{"a":"#b","b":"#a"}
+            }"##,
+        )
+        .unwrap();
+        assert_eq!(
+            resolve_texture(&cyclic, "#a"),
+            Err(TextureResolveError::Cycle("a".into()))
+        );
     }
 
     #[test]
