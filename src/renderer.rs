@@ -5,16 +5,16 @@ pub fn initialize() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 async fn initialize_async() -> Result<(), Box<dyn std::error::Error>> {
-    let instance = Instance::new(InstanceDescriptor {
-        backends: Backends::VULKAN,
-        ..Default::default()
-    });
+    let mut instance_descriptor = InstanceDescriptor::new_without_display_handle();
+    instance_descriptor.backends = Backends::VULKAN;
+    let instance = Instance::new(instance_descriptor);
 
     let adapter = instance
         .request_adapter(&RequestAdapterOptions {
             power_preference: PowerPreference::HighPerformance,
             force_fallback_adapter: false,
             compatible_surface: None,
+            apply_limit_buckets: false,
         })
         .await?;
 
@@ -48,10 +48,13 @@ async fn initialize_async() -> Result<(), Box<dyn std::error::Error>> {
 mod tests {
     #[test]
     fn vulkan_backend_is_the_only_enabled_backend() {
-        let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
-            backends: wgpu::Backends::VULKAN,
-            ..Default::default()
-        });
-        assert_eq!(instance.enabled_backend_features(), wgpu::Backends::VULKAN);
+        assert_eq!(
+            wgpu::Instance::enabled_backend_features(),
+            wgpu::Backends::VULKAN
+        );
+
+        let mut descriptor = wgpu::InstanceDescriptor::new_without_display_handle();
+        descriptor.backends = wgpu::Backends::VULKAN;
+        let _instance = wgpu::Instance::new(descriptor);
     }
 }
