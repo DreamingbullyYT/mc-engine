@@ -7,6 +7,9 @@
 ## Current milestone
 **M2 — Vulkan rendering prototype.** Desktop Vulkan lifecycle, surface/swapchain, clear pass, triangle, and depth-tested colored cube are in source. Linux and Android ARM64 compile checks are green on commit `78da7ce`. Generic AABB geometry, voxel DDA traversal, local multi-box collision shapes, and a generic swept-AABB movement resolver are implemented and tested. These are geometry foundations only: vanilla block-state mappings, obstacle collection, entity movement ordering and player behavior remain unverified.
 
+## Project use
+- Private personal-use project; the user does not intend to share or distribute it. Prioritize their own Android/Linux workflows rather than public release requirements. Third-party license and provenance checks remain mandatory before code reuse.
+
 ## Objective
 Build a playable vanilla Minecraft Java Edition experience first. The custom modding API is deferred until vanilla is playable.
 
