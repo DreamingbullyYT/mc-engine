@@ -35,6 +35,7 @@
 - [x] Initial named block registry (runtime IDs; not vanilla registry parity)
 - [x] Float parity comparison utility (reference fixtures still needed)
 - [x] Generic AABB ray-intersection math (not Minecraft targeting parity)
+- [x] Voxel DDA traversal over loaded world cells (not vanilla targeting parity)
 - [ ] Asset/resource loading
 - [ ] Block/state representation
 - [ ] Chunk storage and mesh generation
