@@ -116,4 +116,4 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 
 
 ## Model parser CI correction
-- The parser's first format-clean Linux CI attempt then failed Clippy on `manual_contains` in texture-slot cycle detection. Changed to `Vec::contains`; latest commit `ae85a7621118c2d528ac95dc1b00e3eb830697ec` is pending full Linux/Android CI.
+- The parser's first format-clean Linux CI attempt then failed Clippy on `manual_contains` in texture-slot cycle detection. Changed to `Vec::contains`; latest code commit `ae85a7621118c2d528ac95dc1b00e3eb830697ec` is covered by CI run `44769788652` (Linux format, Clippy, tests, build and artifact upload all passed; Android ARM64 compile is still running).
