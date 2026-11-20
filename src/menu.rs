@@ -39,6 +39,7 @@ pub struct Menu {
     music: bool,
     sound: bool,
     message: String,
+    focus: usize,
 }
 
 impl Default for Menu {
@@ -55,11 +56,24 @@ impl Menu {
             music: true,
             sound: true,
             message: String::new(),
+            focus: 0,
         }
     }
 
     pub fn cursor_moved(&mut self, x: f64, y: f64) {
         self.cursor = [x, y];
+    }
+
+    pub fn move_focus(&mut self, delta: isize, width: u32, height: u32) {
+        let count = self.buttons(width as i32, height as i32).len();
+        if count > 0 {
+            self.focus = (self.focus as isize + delta).rem_euclid(count as isize) as usize;
+        }
+    }
+
+    pub fn activate_focus(&mut self, width: u32, height: u32) -> bool {
+        let buttons = self.buttons(width as i32, height as i32);
+        buttons.get(self.focus % buttons.len().max(1)).is_some_and(|button| self.activate(button.action))
     }
 
     pub fn back(&mut self) {
@@ -69,6 +83,7 @@ impl Menu {
             Screen::Video => Screen::Options,
         };
         self.message.clear();
+        self.focus = 0;
     }
 
     pub fn activate_hovered(&mut self, width: u32, height: u32) -> bool {
@@ -86,14 +101,14 @@ impl Menu {
 
     fn activate(&mut self, action: Action) -> bool {
         match action {
-            Action::Worlds => { self.screen = Screen::Worlds; self.message.clear(); }
-            Action::Multiplayer => { self.screen = Screen::Multiplayer; self.message.clear(); }
-            Action::Realms => { self.screen = Screen::Realms; self.message.clear(); }
-            Action::Options => { self.screen = Screen::Options; self.message.clear(); }
+            Action::Worlds => { self.screen = Screen::Worlds; self.message.clear(); self.focus = 0; }
+            Action::Multiplayer => { self.screen = Screen::Multiplayer; self.message.clear(); self.focus = 0; }
+            Action::Realms => { self.screen = Screen::Realms; self.message.clear(); self.focus = 0; }
+            Action::Options => { self.screen = Screen::Options; self.message.clear(); self.focus = 0; }
             Action::Quit => return true,
             Action::Music => { self.music = !self.music; }
             Action::Sound => { self.sound = !self.sound; }
-            Action::Video => { self.screen = Screen::Video; }
+            Action::Video => { self.screen = Screen::Video; self.focus = 0; }
             Action::Done => { self.back(); }
             Action::CreateWorld => self.message = "World generation is the next engine milestone.".into(),
             Action::AddServer => self.message = "Server-list networking is not implemented yet.".into(),
@@ -164,8 +179,8 @@ impl Menu {
             canvas.text_center("JAVA EDITION", (w as i32) / 2, (h as i32 * 25 / 100), (scale.max(1.0)) as i32, [255, 240, 100, 255], true);
         }
         let buttons = self.buttons(w as i32, h as i32);
-        for button in buttons {
-            let hovered = contains(button.rect, self.cursor);
+        for (index, button) in buttons.into_iter().enumerate() {
+            let hovered = contains(button.rect, self.cursor) || index == self.focus;
             canvas.button(button.rect, hovered);
             canvas.text_center(button.label, button.rect[0] + button.rect[2] / 2, button.rect[1] + button.rect[3] / 2, (scale.max(1.0)) as i32, if hovered { [255, 255, 255, 255] } else { [220, 220, 220, 255] }, true);
         }
@@ -320,6 +335,17 @@ fn glyph(ch: char) -> [&'static str; 7] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn keyboard_focus_wraps_and_enter_activates_title_buttons() {
+        let mut menu = Menu::new();
+        menu.move_focus(-1, 960, 540);
+        assert_eq!(menu.focus, 4);
+        menu.move_focus(1, 960, 540);
+        assert_eq!(menu.focus, 0);
+        assert!(!menu.activate_focus(960, 540));
+        assert_eq!(menu.screen, Screen::Worlds);
+    }
 
     #[test]
     fn title_menu_has_expected_navigation_buttons() {
