@@ -24,6 +24,6 @@ Requirements: Rust stable, a working Vulkan driver/loader, and a desktop windowi
 cargo run
 ```
 
-The Linux desktop prototype boots into an interactive, original Minecraft-inspired title menu rendered through Vulkan. Controls: mouse hover/click, Up/Down to select, Enter to activate, Escape to go back, and Quit Game to exit. The UI includes Options toggles and placeholder Video Settings, multiplayer, world-selection, and Realms screens. This is UI scaffolding only: it is not Minecraft's original menu/assets, and game/world/network actions are not implemented.
+The Linux desktop prototype boots into an interactive, original Minecraft-inspired title menu rendered through Vulkan. CI also publishes a short-lived `mc-engine-linux-debug` artifact from successful builds so it can be downloaded without setting up Rust. Controls: mouse hover/click, Up/Down to select, Enter to activate, Escape to go back, and Quit Game to exit. The UI includes Options toggles and placeholder Video Settings, multiplayer, world-selection, and Realms screens. This is UI scaffolding only: it is not Minecraft's original menu/assets, and game/world/network actions are not implemented.
 
 See [PMCS](PMCS/PROJECT_STATE.md) and [Roadmap](PMCS/ROADMAP.md).
