@@ -179,7 +179,13 @@ impl ImageData {
         let info = reader.next_frame(&mut buffer)
             .map_err(|e| ResourceError::InvalidIndex(format!("PNG decode: {e}")))?;
         let source = &buffer[..info.buffer_size()];
-        let mut rgba = Vec::with_capacity((info.width as usize) * (info.height as usize) * 4);
+        let pixel_count = (info.width as usize)
+            .checked_mul(info.height as usize)
+            .ok_or_else(|| ResourceError::InvalidIndex("PNG dimensions overflow".into()))?;
+        let rgba_capacity = pixel_count
+            .checked_mul(4)
+            .ok_or_else(|| ResourceError::InvalidIndex("PNG dimensions overflow".into()))?;
+        let mut rgba = Vec::with_capacity(rgba_capacity);
         match info.color_type {
             png::ColorType::Rgba => rgba.extend_from_slice(source),
             png::ColorType::Rgb => {
@@ -238,7 +244,7 @@ mod tests {
         let image = ImageData::decode_png(&png).expect("decode fixture");
         assert_eq!((image.width, image.height), (1, 1));
         assert_eq!(image.rgba.len(), 4);
-        assert_eq!(image.rgba[3], 255);
+        assert_eq!(image.rgba, [255, 0, 0, 255]);
     }
 
     #[test]
