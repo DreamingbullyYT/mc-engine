@@ -35,3 +35,12 @@ Implemented in `src/world_coords.rs`: float-to-block floor, block-to-chunk mappi
 | Date | Version | Subject | Result | Confidence |
 |---|---|---|---|---|
 | 2026-11-20 | Target 26.3 (not yet runtime-verified) | Coordinate conventions | Independent unit tests added; vanilla reference observation pending | Hypothesis |
+
+
+## World storage foundation — 2026-11-20
+- Implemented independent event-driven world state in `src/world.rs`.
+- Chunk load/unload and block changes are explicit events; unloaded chunks are distinguishable from loaded chunks' default state.
+- Block state IDs are opaque; no assumption that ID 0 means air.
+- Sparse overrides are stored by section Y and local index. The internal section index layout is Y-major/Z/X and is only a storage choice, not a vanilla serialization claim.
+- Tests cover negative chunk boundaries, loaded/unloaded distinction, overrides/default reset, and unload/reload.
+- Reference parity: **not yet validated against Minecraft**. This is an architecture/storage foundation, not verified vanilla behavior.
