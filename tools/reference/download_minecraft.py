@@ -39,7 +39,7 @@ def main() -> None:
     parser.add_argument("--assets", action="store_true", help="download all indexed asset objects")
     args = parser.parse_args()
     root = pathlib.Path(args.out).resolve() / args.version
-n    root.mkdir(parents=True, exist_ok=True)
+    root.mkdir(parents=True, exist_ok=True)
     manifest_path = root / "version_manifest.json"
     fetch(MANIFEST_URL, manifest_path)
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
