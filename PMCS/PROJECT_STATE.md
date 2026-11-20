@@ -11,7 +11,7 @@
 ## Current milestone
 **M0 — Definition and repository bootstrap / graphics prototype validation**
 
-Platform skeleton and Vulkan adapter/device initialization prototype are implemented; render surface and drawing are next.
+Rust bootstrap and desktop window prototype are in place. Vulkan adapter/device code passed CI. The next prototype now creates a window-compatible Vulkan surface and clears each frame; this is awaiting CI validation.
 
 ## Current objective
 Build a playable vanilla Minecraft Java Edition experience first. The custom modding API is deferred until the vanilla engine is playable and validated.
@@ -29,21 +29,20 @@ Minecraft Java Edition 26.3 is the proposed baseline. Confirm version metadata, 
 - Use official game assets only from legitimate sources and do not redistribute proprietary assets.
 - API/modding work comes after vanilla functionality.
 
-## Current implementation
-- Rust bootstrap plus desktop window lifecycle prototype (`winit` ApplicationHandler)
-- CI workflow: format, clippy, tests, build
-- Bootstrap smoke test
-- Desktop window/event-loop prototype
-- Prototype dependencies: wgpu 30.0.2 (Vulkan + WGSL only), winit 0.30.13
-- CI includes Android ARM64 cross-compilation; earlier CI fixes addressed Wayland system dependency and obsolete Android SDK `tools` package.
-- Vulkan-only renderer prototype: adapter discovery, adapter details/limits logging, logical device request, and backend-selection unit test.
-- CI identified wgpu 30 API mismatches: `InstanceDescriptor` constructor, `apply_limit_buckets`, and the associated `enabled_backend_features()` function. Fixed in commit `398377b` (2026-11-20). Fresh CI is queued; don't consider Vulkan validated until Linux and Android pass.
+## Verified implementation
+- Rust bootstrap, desktop window lifecycle, platform boundary.
+- CI workflow: format, clippy, tests, build; Android ARM64 crosscompile.
+- Vulkan-only adapter/device initialization, API usage fixed for wgpu 30.0.2.
+- Commit `398377b` CI passed (Linux checks and Android ARM64 compile).
+- Renderer now creates a window-compatible surface, configures it, clears to a dark blue color, and presents frames.
+- Desktop event loop requests redraws and handles resize; Android runtime entry remains pending.
+- Surface/clear implementation commits: `17e3ec9`, `5eb05c9`, `ced2af9`; latest CI is pending.
 
 ## Immediate next steps
-1. Confirm CI for commit `398377b` passes Linux and Android ARM64.
-2. If CI fails, inspect logs and fix before adding rendering functionality.
-3. Connect the window to a Vulkan surface; configure swapchain; render clear color.
-4. Render a triangle; handle resize/surface recreation.
-5. Test runtime on Android device and record GPU/API capability.
+1. Verify CI for surface + clear implementation on Linux and Android ARM64.
+2. Fix any compile/lint errors and rerun CI.
+3. Add a simple triangle pipeline and draw it.
+4. Handle surface lost/outdated recovery and frame pacing.
+5. Test runtime on Android device; integrate Android lifecycle/window surface.
 6. Verify target-version technical requirements and licensing constraints.
 7. Begin vanilla parity specification.
