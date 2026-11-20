@@ -36,12 +36,15 @@
 - [x] Float parity comparison utility (reference fixtures still needed)
 - [x] Generic AABB ray-intersection math (not Minecraft targeting parity)
 - [x] Voxel DDA traversal over loaded world cells (not vanilla targeting parity)
+- [x] Generic block-local multi-AABB collision shapes (not yet mapped to vanilla block states)
 - [ ] Asset/resource loading
 - [ ] Block/state representation
 - [ ] Chunk storage and mesh generation
 - [ ] World rendering
 - [ ] Terrain generation
 - [ ] Player movement/camera
+- [ ] Swept-AABB collision resolution and player movement
+- [ ] Vanilla block-state-to-collision-shape mapping from reference observations
 - [ ] Collision/interaction
 - [ ] Breaking/placing blocks
 - [ ] Basic inventory/UI
