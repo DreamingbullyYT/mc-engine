@@ -3,8 +3,9 @@
 ## M0 — Project definition
 - [x] Create repository
 - [x] Establish initial project rules and PMCS
-- [ ] Confirm baseline version and reference strategy
-- [ ] Validate language/toolchain and graphics/platform prototype
+- [x] Confirm reference strategy (official metadata/CDN; temporary verified downloads)
+- [ ] Validate baseline version and graphics/platform prototype
+- [ ] Validate language/toolchain and graphics/platform prototype (draft in PMCS/TECHNICAL_BASELINE.md)
 
 ## M1 — Buildable skeleton
 - [ ] Rust workspace/build scaffold
