@@ -1,7 +1,7 @@
 pub mod aabb;
 mod platform;
 mod renderer;
-pub pub mod world_coords;
+pub mod world_coords;
 pub mod world;
 
 fn main() {
