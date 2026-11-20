@@ -10,14 +10,14 @@ permissions:
 
 jobs:
   rust:
-    name: Rust checks
+    name: Rust checks (Linux)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
-        with:
-          components: rustfmt, clippy
+          with:
+            components: rustfmt, clippy
       - name: Cache
         uses: Swatinem/rust-cache@v2
       - name: Format
@@ -28,3 +28,21 @@ jobs:
         run: cargo test --workspace
       - name: Build
         run: cargo build --workspace
+
+  android-aarch64:
+    name: Android ARM64 compile check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: android-actions/setup-android@v3
+      - name: Install NDK
+        run: sdkmanager "ndk;27.2.12479018"
+      - name: Configure Android linker
+        run: |
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android35-clang" >> "$GITHUB_ENV"
+      - name: Check Android build
+        run: cargo check --workspace --target aarch64-linux-android
