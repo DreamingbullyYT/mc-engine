@@ -208,7 +208,11 @@ mod tests {
             position: BlockPos::new(4, 5, 6),
             state: SOLID,
         });
-        let mesh = build_section_mesh(&snapshot(&world, chunk, 0), &SectionNeighbors::default(), opaque);
+        let mesh = build_section_mesh(
+            &snapshot(&world, chunk, 0),
+            &SectionNeighbors::default(),
+            opaque,
+        );
         assert_eq!(mesh.quad_count(), 6);
         assert_eq!(mesh.vertices.len(), 24);
         assert_eq!(mesh.indices.len(), 36);
@@ -244,7 +248,11 @@ mod tests {
             state: SOLID,
         });
         let center = snapshot(&world, center_pos, 0);
-        let mesh_without_neighbor = build_section_mesh(&center, &SectionNeighbors::default(), opaque);
+        let mesh_without_neighbor = build_section_mesh(
+            &center,
+            &SectionNeighbors::default(),
+            opaque,
+        );
         assert_eq!(mesh_without_neighbor.quad_count(), 6);
 
         let neighbors = SectionNeighbors {
