@@ -74,7 +74,7 @@ pub fn resolve_texture<'a>(
     let mut current = texture;
     let mut seen = Vec::new();
     while let Some(slot) = current.strip_prefix('#') {
-        if seen.iter().any(|&previous| previous == slot) {
+        if seen.contains(&slot) {
             return Err(TextureResolveError::Cycle(slot.to_owned()));
         }
         seen.push(slot);
