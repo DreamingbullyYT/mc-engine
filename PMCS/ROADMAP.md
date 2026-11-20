@@ -19,6 +19,10 @@
 
 ## M2 — Rendering prototype
 - [x] Desktop window and lifecycle
+- [x] Boot into title/menu UI (prototype; not vanilla assets/parity)
+- [x] Mouse hover/click + Escape/back + Quit handling
+- [x] Options/video placeholder navigation
+- [ ] Keyboard focus/navigation
 - [x] Vulkan-only adapter/device CI
 - [x] Surface/swapchain + clear
 - [x] Triangle draw
@@ -54,7 +58,7 @@
 - [ ] Breaking/placing blocks
 - [ ] Basic inventory/UI
 - [ ] Save/load
-- [ ] Menus
+- [ ] Vanilla menus and game-state integration (prototype title UI exists)
 - [ ] First playable single-player world
 
 ## M4 — Vanilla parity expansion
