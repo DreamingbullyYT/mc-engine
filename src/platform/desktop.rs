@@ -1,5 +1,5 @@
-use crate::{menu::Menu, renderer::Renderer};
-use std::sync::Arc;
+use crate::{assets::ImageData, menu::Menu, renderer::Renderer};
+use std::{fs, sync::Arc};
 use winit::{
     application::ApplicationHandler,
     event::{ElementState, MouseButton, WindowEvent},
@@ -12,6 +12,7 @@ struct EngineApp {
     window: Option<Arc<Window>>,
     renderer: Option<Renderer>,
     menu: Menu,
+    menu_background: Option<ImageData>,
 }
 impl ApplicationHandler for EngineApp {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
@@ -29,6 +30,7 @@ impl ApplicationHandler for EngineApp {
                     Ok(r) => {
                         println!("client: title menu booted");
                         self.renderer = Some(r);
+                        self.menu_background = load_menu_background();
                         self.window = Some(w.clone());
                         w.request_redraw();
                     }
@@ -102,7 +104,7 @@ impl ApplicationHandler for EngineApp {
             WindowEvent::RedrawRequested => {
                 if let Some(r) = &mut self.renderer {
                     let size = window.inner_size();
-                    let pixels = self.menu.draw(size.width, size.height);
+                    let pixels = self.menu.draw_with_background(size.width, size.height, self.menu_background.as_ref());
                     if let Err(e) = r.render(&pixels) {
                         eprintln!("frame render: {e}");
                         event_loop.exit();
@@ -119,7 +121,29 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         window: None,
         renderer: None,
         menu: Menu::new(),
+        menu_background: None,
     };
     event_loop.run_app(&mut app)?;
     Ok(())
+}
+
+fn load_menu_background() -> Option<ImageData> {
+    let path = std::env::var_os("MC_ENGINE_MENU_BACKGROUND")?;
+    let bytes = match fs::read(&path) {
+        Ok(bytes) => bytes,
+        Err(error) => {
+            eprintln!("menu background: unable to read {:?}: {error}", path);
+            return None;
+        }
+    };
+    match ImageData::decode_png(&bytes) {
+        Ok(image) => {
+            println!("menu background: loaded PNG {}x{}", image.width, image.height);
+            Some(image)
+        }
+        Err(error) => {
+            eprintln!("menu background: invalid PNG: {error}");
+            None
+        }
+    }
 }
