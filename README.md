@@ -16,8 +16,8 @@ First, achieve a playable vanilla experience. The modding API is intentionally p
 - Maintain PMCS project memory and decisions as the project evolves.
 - Test continuously and keep CI reproducible.
 
-## Status
+## Current prototype
 
-Project initialization. No engine implementation exists yet.
+The Linux desktop prototype boots into an interactive, original Minecraft-inspired title menu rendered through Vulkan. It includes title, options/video settings placeholder, multiplayer/world-selection/realms placeholder screens, mouse hover/click, Escape navigation, and quit. This is UI scaffolding only: it is not Minecraft's original menu/assets, and game/world/network actions are not implemented.
 
 See [PMCS](PMCS/PROJECT_STATE.md) and [Roadmap](PMCS/ROADMAP.md).
