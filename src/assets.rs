@@ -236,6 +236,14 @@ pub struct ImageData {
     pub rgba: Vec<u8>,
 }
 impl ImageData {
+    /// Valid RGBA images can safely be sampled by the software canvas.
+    pub fn is_valid(&self) -> bool {
+        let Some(pixel_count) = (self.width as usize).checked_mul(self.height as usize) else {
+            return false;
+        };
+        pixel_count.checked_mul(4) == Some(self.rgba.len()) && self.width > 0 && self.height > 0
+    }
+
     pub fn decode_png(bytes: &[u8]) -> Result<Self, ResourceError> {
         let mut decoder = png::Decoder::new(std::io::Cursor::new(bytes));
         decoder.set_transformations(png::Transformations::EXPAND | png::Transformations::STRIP_16);
