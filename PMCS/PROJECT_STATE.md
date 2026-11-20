@@ -5,7 +5,7 @@
 - Implementation: Rust, from scratch; Android-first with desktop/CI validation.
 
 ## Current milestone
-**M2 — Vulkan rendering prototype.** Desktop Vulkan lifecycle, surface/swapchain, clear pass, triangle, and depth-tested colored cube are in source. CI has now verified the world foundations on Linux and Android ARM64. A generic ray/AABB intersection primitive is added next; Minecraft targeting semantics are not yet verified.
+**M2 — Vulkan rendering prototype.** Desktop Vulkan lifecycle, surface/swapchain, clear pass, triangle, and depth-tested colored cube are in source. CI has now verified the world foundations on Linux and Android ARM64. Generic ray/AABB geometry and voxel DDA traversal have been added; targeting semantics are not yet verified.
 
 ## Objective
 Build a playable vanilla Minecraft Java Edition experience first. The custom modding API is deferred until vanilla is playable.
@@ -28,7 +28,7 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 - Public foundations: AABB, world coordinates, event-driven sparse chunk world, named block registry, float parity comparison helper.
 - Vulkan adapter/device, window surface/swapchain, clear and resize configuration.
 - Triangle shader/draw and depth-tested cube are source-implemented; device-level runtime tests still pending.
-- Ray/AABB primitive: newly added, generic geometry tests; Minecraft reach/selection rules are not reference-validated yet.
+- Ray/AABB math and voxel traversal: implemented with tests; vanilla reach/selection rules are not reference-validated yet.
 
 ## Next
 1. Add a world block ray traversal (voxel DDA) that queries loaded blocks and preserves unloaded-vs-known distinction.
