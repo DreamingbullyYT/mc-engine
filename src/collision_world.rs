@@ -24,8 +24,11 @@ pub fn collect_obstacles<'a, F>(
 where
     F: FnMut(BlockStateId) -> Option<&'a CollisionShape>,
 {
-    let min = block_range_coordinate(query.min)?;
-    let max = block_range_coordinate(query.max)?;
+    if (0..3).any(|axis| query.min[axis] == query.max[axis]) {
+        return Ok(Vec::new());
+    }
+    let min = block_range_coordinate(query.min, false)?;
+    let max = block_range_coordinate(query.max, true)?;
     let mut obstacles = Vec::new();
 
     for y in min[1]..=max[1] {
@@ -55,10 +58,17 @@ where
     Ok(obstacles)
 }
 
-fn block_range_coordinate(point: [f64; 3]) -> Result<[i32; 3], ObstacleQueryError> {
+fn block_range_coordinate(
+    point: [f64; 3],
+    exclusive_upper_bound: bool,
+) -> Result<[i32; 3], ObstacleQueryError> {
     let mut result = [0; 3];
     for axis in 0..3 {
-        let coordinate = point[axis].floor();
+        let coordinate = if exclusive_upper_bound {
+            point[axis].ceil() - 1.0
+        } else {
+            point[axis].floor()
+        };
         if !coordinate.is_finite()
             || coordinate < i32::MIN as f64
             || coordinate > i32::MAX as f64
@@ -136,6 +146,17 @@ mod tests {
         assert!(collect_obstacles(&world, query, |_| Some(&empty))
             .unwrap()
             .is_empty());
+    }
+
+    #[test]
+    fn touching_next_chunk_boundary_does_not_require_that_chunk_loaded() {
+        let world = loaded_world(ChunkPos::new(0, 0), SOLID);
+        let full = CollisionShape::full_cube();
+        let query = Aabb::new([15.1, 0.1, 0.1], [16.0, 0.9, 0.9]);
+        let obstacles = collect_obstacles(&world, query, |_| Some(&full)).unwrap();
+        assert_eq!(obstacles.len(), 1);
+        assert_eq!(obstacles[0].min[0], 15.0);
+        assert_eq!(obstacles[0].max[0], 16.0);
     }
 
     #[test]
