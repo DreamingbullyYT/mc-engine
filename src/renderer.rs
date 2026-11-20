@@ -26,7 +26,10 @@ async fn initialize_async() -> Result<(), Box<dyn std::error::Error>> {
     println!("renderer: vendor={}", info.vendor);
     println!("renderer: device={:?}", info.device_type);
     println!("renderer: backend={:?}", info.backend);
-    println!("renderer: max_texture_dimension_2d={}", limits.max_texture_dimension_2d);
+    println!(
+        "renderer: max_texture_dimension_2d={}",
+        limits.max_texture_dimension_2d
+    );
 
     let (_device, _queue) = adapter
         .request_device(&wgpu::DeviceDescriptor {
