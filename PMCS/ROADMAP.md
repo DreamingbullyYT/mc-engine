@@ -5,7 +5,8 @@
 - [x] Establish initial project rules and PMCS
 - [x] Confirm reference strategy (official metadata/CDN; temporary verified downloads)
 - [x] Validate Minecraft 26.3 metadata and client reference in CI
-- [ ] Validate graphics/platform prototype (surface/clear CI pending)
+- [x] Validate graphics/platform prototype surface + clear pass in CI
+- [ ] Validate triangle pipeline and draw (CI pending)
 - [ ] Validate language/toolchain and graphics/platform prototype (draft in PMCS/TECHNICAL_BASELINE.md)
 
 ## M1 — Buildable skeleton
@@ -18,9 +19,9 @@
 ## M2 — Window and rendering prototype
 - [x] Window/input initialization on development host (desktop lifecycle prototype)
 - [x] GPU/device capability detection (Vulkan adapter/device; CI passed on Linux and Android compile)
-- [x] Connect desktop window to Vulkan surface (implementation, CI pending)
-- [x] Configure swapchain and clear screen (implementation, CI pending)
-- [ ] Render triangle
+- [x] Connect desktop window to Vulkan surface
+- [x] Configure swapchain and clear screen
+- [ ] Render triangle (implementation added; CI pending)
 - [ ] Handle resize and surface recreation (resize implemented; robust lost/outdated recovery pending)
 - [ ] Render textured cube
 - [ ] Camera and frame loop
