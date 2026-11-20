@@ -83,3 +83,11 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 - Work should move from research-only summaries to concrete integration: inspect exact source/commit/files, adapt only the smallest useful subsystem, keep our architecture modular, remove unnecessary code/dependencies safely, add tests, and run CI.
 - Do not merge whole engines. No Mojang proprietary source/assets. No Horizon dependency. For future publication/distribution, re-review all licenses and obligations before release.
 - Current provenance statement remains true: no third-party engine source has been imported into mc-engine yet; next integrations will be tracked explicitly in PMCS.
+
+
+## Reuse-first audit and section storage milestone (2026-11-20)
+- Audited PommeMC/Client at `b262c8a38b268214474b05f93cc702217afba502` (GPL-3.0): inspected chunk/section storage, mesher, mesh-source, and mesh scheduling. Key strengths include palette sections, dirty generations, stale-job incarnation checks, neighbor readiness, and clear mesher/resource-source boundary. No Pomme code imported yet due GPL implications for any future distribution.
+- Audited mcre-engine/mcre at `25eea2355d51775278a5dec4492e33edcf82eb94` (MIT): inspected resource-pack loading, metadata, merge, model resolution/baking, and interning. No code imported yet; full crate dependency graph is too broad for a focused integration.
+- Implemented adaptive sparse/dense storage in `src/world.rs`: sparse overrides through 64 non-default states; dense 4096-entry section after threshold; demotes at 64 or fewer and removes empty sections. Regression tests exercise promotion, dense reads, demotion, and reclamation. This is our own implementation, not vanilla palette format/parity.
+- New commit: `03c223108a32bd29c667515d6df710a800d916e6`. CI has not yet validated this commit.
+- Prior reuse audit CI run `44760188039` had Android ARM64 compile success; Linux failed only rustfmt diffs in menu/background files from earlier commits. Those formatting diffs are being corrected in the follow-up commit.
