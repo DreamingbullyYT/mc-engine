@@ -1,4 +1,5 @@
 pub mod aabb;
+pub mod assets;
 pub mod block_registry;
 pub mod collision;
 pub mod collision_shape;
