@@ -1,5 +1,6 @@
 pub mod aabb;
 pub mod block_registry;
+pub mod parity;
 mod platform;
 mod renderer;
 pub mod world;
