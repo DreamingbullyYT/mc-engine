@@ -12,7 +12,7 @@ struct Out {
     @location(0) uv: vec2<f32>,
 }
 @vertex
-fn vs_main(i: u32) -> Out {
+fn vs_main(@builtin(vertex_index) i: u32) -> Out {
     var p = array<vec2<f32>, 3>(
         vec2<f32>(-1.0, -1.0),
         vec2<f32>(3.0, -1.0),
