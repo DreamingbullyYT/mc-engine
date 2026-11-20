@@ -72,7 +72,7 @@ pub fn resolve_texture<'a>(
             return Err(TextureResolveError::Cycle(slot.to_owned()));
         }
         seen.push(slot);
-        current = model.textures.get(slot).ok_or_else(|| TextureResolveError::MissingSlot(slot.to_owned()))?;
+        current = model\n            .textures\n            .get(slot)\n            .ok_or_else(|| TextureResolveError::MissingSlot(slot.to_owned()))?;
     }
     if current.is_empty() || current.starts_with('#') {
         return Err(TextureResolveError::InvalidValue(current.to_owned()));
@@ -104,13 +104,13 @@ mod tests {
 
     #[test]
     fn parses_simple_cube_model_with_default_fields() {
-        let model: BlockModelJson = serde_json::from_str(r#"{
+        let model: BlockModelJson = serde_json::from_str(r##"{
             "textures": {"all":"minecraft:block/stone"},
             "elements": [{
                 "from":[0,0,0], "to":[16,16,16],
                 "faces":{"north":{"texture":"#all"},"south":{"texture":"#all"}}
             }]
-        }"#).unwrap();
+        }"##).unwrap();
         assert!(model.ambientocclusion);
         assert_eq!(model.elements[0].shade, true);
         assert_eq!(model.elements[0].faces["north"].rotation, 0);
@@ -119,19 +119,19 @@ mod tests {
 
     #[test]
     fn resolves_texture_aliases_and_detects_cycles() {
-        let model: BlockModelJson = serde_json::from_str(r#"{
+        let model: BlockModelJson = serde_json::from_str(r##"{
             "textures":{"side":"#base","base":"minecraft:block/dirt"}
-        }"#).unwrap();
+        }"##).unwrap();
         assert_eq!(resolve_texture(&model, "#side").unwrap(), "minecraft:block/dirt");
-        let cyclic: BlockModelJson = serde_json::from_str(r#"{
+        let cyclic: BlockModelJson = serde_json::from_str(r##"{
             "textures":{"a":"#b","b":"#a"}
-        }"#).unwrap();
+        }"##).unwrap();
         assert_eq!(resolve_texture(&cyclic, "#a"), Err(TextureResolveError::Cycle("a".into())));
     }
 
     #[test]
     fn missing_texture_slot_is_reported() {
         let model: BlockModelJson = serde_json::from_str("{}").unwrap();
-        assert_eq!(resolve_texture(&model, "#missing"), Err(TextureResolveError::MissingSlot("missing".into())));
+        assert_eq!(\n            resolve_texture(&model, "#missing"),\n            Err(TextureResolveError::MissingSlot("missing".into()))\n        );
     }
 }
