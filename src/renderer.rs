@@ -6,11 +6,29 @@ use wgpu::{
 };
 use winit::window::Window;
 
+const TRIANGLE_SHADER: &str = r#"
+@vertex
+fn vs_main(@builtin(vertex_index) index: u32) -> @builtin(position) vec4<f32> {
+    var positions = array<vec2<f32>, 3>(
+        vec2<f32>(0.0, 0.65),
+        vec2<f32>(-0.6, -0.45),
+        vec2<f32>(0.6, -0.45)
+    );
+    return vec4<f32>(positions[index], 0.0, 1.0);
+}
+
+@fragment
+fn fs_main() -> @location(0) vec4<f32> {
+    return vec4<f32>(0.25, 0.75, 0.95, 1.0);
+}
+"#;
+
 pub struct Renderer {
     surface: Surface<'static>,
     device: wgpu::Device,
     queue: wgpu::Queue,
     config: SurfaceConfiguration,
+    triangle_pipeline: wgpu::RenderPipeline,
 }
 
 impl Renderer {
@@ -55,12 +73,52 @@ impl Renderer {
             .ok_or("Vulkan adapter cannot present to this window surface")?;
         surface.configure(&device, &config);
 
+        let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("mc-engine triangle shader"),
+            source: wgpu::ShaderSource::Wgsl(TRIANGLE_SHADER.into()),
+        });
+        let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("mc-engine triangle pipeline layout"),
+            bind_group_layouts: &[],
+            push_constant_ranges: &[],
+        });
+        let triangle_pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: Some("mc-engine triangle pipeline"),
+            layout: Some(&pipeline_layout),
+            vertex: wgpu::VertexState {
+                module: &shader,
+                entry_point: Some("vs_main"),
+                compilation_options: Default::default(),
+                buffers: &[],
+            },
+            primitive: wgpu::PrimitiveState {
+                topology: wgpu::PrimitiveTopology::TriangleList,
+                ..Default::default()
+            },
+            depth_stencil: None,
+            multisample: Default::default(),
+            fragment: Some(wgpu::FragmentState {
+                module: &shader,
+                entry_point: Some("fs_main"),
+                compilation_options: Default::default(),
+                targets: &[Some(wgpu::ColorTargetState {
+                    format: config.format,
+                    blend: None,
+                    write_mask: wgpu::ColorWrites::ALL,
+                })],
+            }),
+            multiview_mask: None,
+            cache: None,
+        });
+
         println!("renderer: surface configured {}x{}", width, height);
+        println!("renderer: triangle pipeline ready");
         Ok(Self {
             surface,
             device,
             queue,
             config,
+            triangle_pipeline,
         })
     }
 
@@ -97,8 +155,8 @@ impl Renderer {
                 label: Some("mc-engine frame encoder"),
             });
         {
-            let _pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("clear screen pass"),
+            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("triangle pass"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                     view: &view,
                     resolve_target: None,
@@ -118,6 +176,8 @@ impl Renderer {
                 timestamp_writes: None,
                 multiview_mask: None,
             });
+            pass.set_pipeline(&self.triangle_pipeline);
+            pass.draw(0..3, 0..1);
         }
         self.queue.submit(std::iter::once(encoder.finish()));
         self.queue.present(frame);
