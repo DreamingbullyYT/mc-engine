@@ -28,6 +28,13 @@ Game/world/simulation must not depend on winit, wgpu, Android, or OS APIs. Platf
 - `client`: state machine for title screen, world loading, pause, HUD, inventory.
 - `app`: bootstrap, state orchestration, shutdown.
 
+## Modularization and compatibility rules
+- Use the planned subsystem boundaries as ownership boundaries, not a requirement to create a Cargo crate for every folder.
+- Keep interfaces narrow and stable; public functions, hooks/events, callback order, state transitions, and data contracts must remain unchanged during optimization unless a separately approved decision says otherwise.
+- Prefer reducing duplication through private helpers and consolidating repeated logic. Keep code idiomatic and readable; never minify source to lower line count.
+- Platform-specific implementations stay behind platform interfaces; renderer reads world snapshots/meshes and cannot mutate world/game state.
+- Study reference-engine strengths as design inputs, not as a reason to merge their codebases or dependencies.
+
 ## Testing boundaries
 - Unit tests for parsing, block-state lookup, chunk indexing, collision, deterministic simulation.
 - Golden/reference tests may use legitimate official runtime/metadata/assets fetched temporarily; don't commit proprietary binaries/assets.
