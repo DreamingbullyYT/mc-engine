@@ -7,7 +7,9 @@
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
-fn default_ambient_occlusion() -> bool {\n    true\n}
+fn default_ambient_occlusion() -> bool {
+    true
+}
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 pub struct BlockModelJson {
@@ -32,7 +34,9 @@ pub struct ModelElement {
     pub shade: bool,
 }
 
-fn default_shade() -> bool {\n    true\n}
+fn default_shade() -> bool {
+    true
+}
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 pub struct ElementRotation {
@@ -44,7 +48,9 @@ pub struct ElementRotation {
     pub rescale: bool,
 }
 
-fn default_origin() -> [f32; 3] {\n    [0.0, 0.0, 0.0]\n}
+fn default_origin() -> [f32; 3] {
+    [0.0, 0.0, 0.0]
+}
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 pub struct ModelFace {
