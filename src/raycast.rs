@@ -18,7 +18,12 @@ pub struct RayHit {
 /// max_distance and the returned distance are measured in world units.
 /// Returns the nearest non-negative intersection; if the origin is inside,
 /// returns the exit intersection. Zero direction and invalid ranges miss.
-pub fn raycast_aabb(origin: [f64; 3], direction: [f64; 3], bounds: Aabb, max_distance: f64) -> Option<RayHit> {
+pub fn raycast_aabb(
+    origin: [f64; 3],
+    direction: [f64; 3],
+    bounds: Aabb,
+    max_distance: f64,
+) -> Option<RayHit> {
     if !origin.iter().all(|v| v.is_finite())
         || !direction.iter().all(|v| v.is_finite())
         || !max_distance.is_finite()
