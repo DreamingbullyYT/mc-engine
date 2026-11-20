@@ -37,12 +37,15 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 - Generic collision shapes: empty/full/multi-box local shapes, world translation, overlap query, and tests are implemented; state mappings and vanilla collision behavior remain unverified.
 - Generic swept-AABB resolver in `src/collision.rs`: resolves one axis at a time (Y, X, Z), clamps motion at supplied world-space obstacles, preserves free-axis motion, and reports per-axis collision. Five geometry tests cover floor, wall, diagonal slide, negative direction, and unobstructed motion.
 - Generic world broadphase in `src/collision_world.rs`: scans only block cells overlapped by a query AABB, resolves each BlockStateId through a caller-provided shape mapping, emits intersecting world-space boxes, and reports unloaded cells or missing mappings explicitly. Tests cover negative coordinates, empty shapes, missing mappings, out-of-range queries, and exact chunk-boundary contact. It does not define vanilla block-state mappings or claim vanilla movement parity.
-- Explicit `CollisionShapeRegistry` in `src/collision_shape_registry.rs` stores state-to-shape mappings, rejects duplicates, and differentiates an unregistered state from an explicitly empty shape. `collect_registered_obstacles` now connects it directly to broadphase.
+- Explicit `CollisionShapeRegistry` in `src/collision_shape_registry.rs` stores state-to-shape mappings, rejects duplicates, and differentiates an unregistered state from an explicitly empty shape. `collect_registered_obstacles` now connects it directly to broadphase. Registration now uses `HashMap::entry` for a single lookup while preserving duplicate-rejection semantics.
 - Reference strengths and behavior-preserving optimization rules are documented in PMCS; no external engine source has been copied.
 
+## Latest CI verification
+- CI run `44735501065` on commit `c5b9c9f2acecea3df23f6cb42aa64fd2a3b7a4e2`: Linux **success** and Android ARM64 compile check **success**. This resolves the formatting failures from the previous collision-registry test commits.
+
 ## Next
-1. Linux CI on `a841d3f` passed format, Clippy, unit tests, and build. Android ARM64 compile check is still running; confirm it before expanding the collision integration.
-2. Add bounded obstacle gathering from loaded world blocks using an explicit block-state-to-shape resolver; preserve Unloaded as distinct from Known.
-3. Build validated Minecraft 26.3 state-to-collision-shape mappings and movement parity fixtures from controlled reference observations.
-4. Integrate player movement/camera only after collision ordering, step-height, border and unloaded-chunk behavior are validated.
-5. Profile Android/Linux and remove duplicated code only when tests prove behavior is unchanged.
+1. Verify CI for the latest single-lookup registry optimization.
+2. Establish validated Minecraft 26.3 state-to-collision-shape fixtures; avoid invented state IDs or shapes.
+3. Add reference-based collision parity tests and define explicit loaded/unloaded chunk edge policy.
+4. Integrate player movement only after axis order, step-height, border and unloaded-chunk behavior are validated.
+5. Profile Android/Linux and remove duplicated code only when tests prove behavior unchanged.
