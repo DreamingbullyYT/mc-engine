@@ -119,4 +119,62 @@ mod tests {
             Err(ShapeError::OutOfBlockBounds)
         );
     }
+    #[test]
+    fn fixture_sanity_vectors_load_and_validate_local_shape_geometry() {
+        const FIXTURES: &str = include_str!("../tests/fixtures/collision_shapes/geometry_sanity_v1.txt");
+
+        for line in FIXTURES.lines().filter(|line| !line.is_empty() && !line.starts_with('#')) {
+            let fields: Vec<_> = line.split('|').collect();
+            assert_eq!(fields.len(), 3, "fixture row: {line}");
+            let expected_box_count: usize = fields[1].parse().expect("valid box count");
+            let boxes = if fields[2].is_empty() {
+                Vec::new()
+            } else {
+                fields[2]
+                    .split(';')
+                    .map(|raw_box| {
+                        let coordinates: Vec<f64> = raw_box
+                            .split(',')
+                            .map(|coordinate| coordinate.parse().expect("valid coordinate"))
+                            .collect();
+                        assert_eq!(coordinates.len(), 6, "fixture box: {raw_box}");
+                        Aabb::new(
+                            [coordinates[0], coordinates[1], coordinates[2]],
+                            [coordinates[3], coordinates[4], coordinates[5]],
+                        )
+                    })
+                    .collect()
+            };
+            let shape = CollisionShape::from_boxes(boxes).expect("fixture bounds are valid");
+            assert_eq!(
+                shape.boxes().len(),
+                expected_box_count,
+                "fixture {}",
+                fields[0]
+            );
+        }
+    }
+
+    #[test]
+    fn fixture_sanity_vectors_match_expected_geometry() {
+        const FIXTURES: &str = include_str!("../tests/fixtures/collision_shapes/geometry_sanity_v1.txt");
+        let find = |name: &str| {
+            FIXTURES
+                .lines()
+                .find(|line| line.starts_with(&format!("{name}|")))
+                .expect("fixture exists")
+                .split('|')
+                .nth(2)
+                .expect("boxes column")
+        };
+
+        assert_eq!(find("empty"), "");
+        assert_eq!(find("full_cube"), "0,0,0,1,1,1");
+        assert_eq!(find("bottom_slab"), "0,0,0,1,0.5,1");
+        assert_eq!(
+            find("two_box_stair_test"),
+            "0,0,0,1,0.5,1;0,0.5,0.5,1,1,1"
+        );
+    }
+
 }
