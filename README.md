@@ -16,8 +16,14 @@ First, achieve a playable vanilla experience. The modding API is intentionally p
 - Maintain PMCS project memory and decisions as the project evolves.
 - Test continuously and keep CI reproducible.
 
-## Current prototype
+## Run the desktop prototype
 
-The Linux desktop prototype boots into an interactive, original Minecraft-inspired title menu rendered through Vulkan. It includes title, options/video settings placeholder, multiplayer/world-selection/realms placeholder screens, mouse hover/click, Escape navigation, and quit. This is UI scaffolding only: it is not Minecraft's original menu/assets, and game/world/network actions are not implemented.
+Requirements: Rust stable, a working Vulkan driver/loader, and a desktop windowing environment.
+
+```sh
+cargo run
+```
+
+The Linux desktop prototype boots into an interactive, original Minecraft-inspired title menu rendered through Vulkan. Controls: mouse hover/click, Up/Down to select, Enter to activate, Escape to go back, and Quit Game to exit. The UI includes Options toggles and placeholder Video Settings, multiplayer, world-selection, and Realms screens. This is UI scaffolding only: it is not Minecraft's original menu/assets, and game/world/network actions are not implemented.
 
 See [PMCS](PMCS/PROJECT_STATE.md) and [Roadmap](PMCS/ROADMAP.md).
