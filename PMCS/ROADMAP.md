@@ -30,6 +30,7 @@
 - [ ] Textured cube
 
 ## M3 — Playable vanilla foundation
+- [x] Collision-shape fixture format and synthetic geometry sanity tests (not vanilla parity)
 - [ ] Parity harness and reference evidence ledger
 - [x] Initial world state/event model (not yet reference-validated)
 - [x] Initial named block registry (runtime IDs; not vanilla registry parity)
