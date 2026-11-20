@@ -56,7 +56,9 @@ mod tests {
         let air = BlockStateId(0);
         let stone = BlockStateId(1);
         registry.register(air, CollisionShape::empty()).unwrap();
-        registry.register(stone, CollisionShape::full_cube()).unwrap();
+        registry
+            .register(stone, CollisionShape::full_cube())
+            .unwrap();
 
         assert!(registry.get(air).unwrap().boxes().is_empty());
         assert_eq!(registry.get(stone).unwrap().boxes().len(), 1);
