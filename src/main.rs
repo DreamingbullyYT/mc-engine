@@ -1,4 +1,5 @@
 pub mod aabb;
+pub mod block_registry;
 mod platform;
 mod renderer;
 pub mod world_coords;
