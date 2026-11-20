@@ -156,7 +156,7 @@ mod tests {
 
     #[test]
     fn traverses_empty_voxels_and_hits_block_with_entry_face() {
-        let world = world_with_chunks(&[ChunkPos::new(0, 0)]);
+        let mut world = world_with_chunks(&[ChunkPos::new(0, 0)]);
         world.apply(WorldEvent::BlockSet {
             position: BlockPos::new(3, 1, 0),
             state: STONE,
@@ -171,7 +171,7 @@ mod tests {
 
     #[test]
     fn negative_direction_and_negative_coordinates_work() {
-        let world = world_with_chunks(&[ChunkPos::new(-1, 0)]);
+        let mut world = world_with_chunks(&[ChunkPos::new(-1, 0), ChunkPos::new(0, 0)]);
         world.apply(WorldEvent::BlockSet {
             position: BlockPos::new(-2, 0, 0),
             state: STONE,
