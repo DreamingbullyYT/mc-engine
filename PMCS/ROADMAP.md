@@ -7,10 +7,12 @@
 - [x] Surface + clear pass validation
 - [x] Triangle pipeline/draw validation (Linux + Android ARM64)
 - [ ] Lock technical baseline
+- [x] Modular integration and parity strategy drafted
+- [ ] Audit reference-project licenses and provenance before code reuse
 
 ## M1 — Buildable skeleton
 - [x] Rust scaffold
-- [x] CI format, lint, tests, build
+- [x] CI format, lint, tests, build (currently needs CI revalidation after lint failure)
 - [ ] Logging/config/error handling
 - [x] Platform abstraction
 - [x] Desktop startup/shutdown
@@ -20,7 +22,8 @@
 - [x] Vulkan adapter/device CI
 - [x] Surface/swapchain + clear
 - [x] Triangle draw
-- [ ] Depth-tested colored cube (implemented; CI pending)
+- [x] Depth-tested colored cube source implementation
+- [ ] CI verification of cube + foundations
 - [ ] Camera and controls
 - [ ] Frame pacing
 - [ ] Robust surface recovery
@@ -28,6 +31,7 @@
 - [ ] Textured cube
 
 ## M3 — Playable vanilla foundation
+- [ ] Parity harness and reference evidence ledger
 - [ ] Asset/resource loading
 - [ ] Block/state representation
 - [ ] Chunk storage and mesh generation
