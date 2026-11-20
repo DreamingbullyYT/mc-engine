@@ -2,7 +2,7 @@
 
 1. Vanilla gameplay and observable behavior are the first priority.
 2. Do not begin the modding API until the engine reaches a playable vanilla milestone.
-3. Build from scratch. External projects may be studied as references; independently implement and avoid copying.
+3. Reuse/adapt excellent existing code when it materially accelerates progress and is permitted by its exact license. Preserve source provenance, required notices, and license obligations; modularize and simplify safely. Do not copy blindly or merge entire engines.
 4. Prefer the smallest implementation that preserves correctness, complete functionality, testability, and maintainability.
 5. Do not optimize by deleting functionality, important abstractions, or test coverage.
 6. Keep platform-specific code out of engine core.
