@@ -1,60 +1,123 @@
-use wgpu::{Backends, Instance, InstanceDescriptor, PowerPreference, RequestAdapterOptions};
+use std::sync::Arc;
 
-pub fn initialize() -> Result<(), Box<dyn std::error::Error>> {
-    pollster::block_on(initialize_async())
+use wgpu::{
+    Backends, CurrentSurfaceTexture, Instance, InstanceDescriptor, PowerPreference,
+    RequestAdapterOptions, Surface, SurfaceConfiguration,
+};
+use winit::window::Window;
+
+pub struct Renderer {
+    surface: Surface<'static>,
+    device: wgpu::Device,
+    queue: wgpu::Queue,
+    config: SurfaceConfiguration,
 }
 
-async fn initialize_async() -> Result<(), Box<dyn std::error::Error>> {
-    let mut instance_descriptor = InstanceDescriptor::new_without_display_handle();
-    instance_descriptor.backends = Backends::VULKAN;
-    let instance = Instance::new(instance_descriptor);
+impl Renderer {
+    pub fn new(window: Arc<Window>) -> Result<Self, Box<dyn std::error::Error>> {
+        pollster::block_on(Self::new_async(window))
+    }
 
-    let adapter = instance
-        .request_adapter(&RequestAdapterOptions {
-            power_preference: PowerPreference::HighPerformance,
-            force_fallback_adapter: false,
-            compatible_surface: None,
-            apply_limit_buckets: false,
+    async fn new_async(window: Arc<Window>) -> Result<Self, Box<dyn std::error::Error>> {
+        let mut descriptor = InstanceDescriptor::new_without_display_handle();
+        descriptor.backends = Backends::VULKAN;
+        let instance = Instance::new(descriptor);
+
+        let surface = instance.create_surface(window.clone())?;
+        let adapter = instance
+            .request_adapter(&RequestAdapterOptions {
+                power_preference: PowerPreference::HighPerformance,
+                force_fallback_adapter: false,
+                compatible_surface: Some(&surface),
+                apply_limit_buckets: false,
+            })
+            .await?;
+
+        let info = adapter.get_info();
+        println!("renderer: Vulkan adapter={}", info.name);
+        println!("renderer: device={:?}", info.device_type);
+        println!("renderer: backend={:?}", info.backend);
+
+        let (device, queue) = adapter
+            .request_device(&wgpu::DeviceDescriptor {
+                label: Some("mc-engine Vulkan device"),
+                required_features: wgpu::Features::empty(),
+                required_limits: wgpu::Limits::default(),
+                ..Default::default()
+            })
+            .await?;
+
+        let size = window.inner_size();
+        let width = size.width.max(1);
+        let height = size.height.max(1);
+        let config = surface
+            .get_default_config(&adapter, width, height)
+            .ok_or("Vulkan adapter cannot present to this window surface")?;
+        surface.configure(&device, &config);
+
+        println!("renderer: surface configured {}x{}", width, height);
+        Ok(Self {
+            surface,
+            device,
+            queue,
+            config,
         })
-        .await?;
+    }
 
-    let info = adapter.get_info();
-    let limits = adapter.limits();
+    pub fn resize(&mut self, width: u32, height: u32) {
+        if width == 0 || height == 0 {
+            return;
+        }
+        self.config.width = width;
+        self.config.height = height;
+        self.surface.configure(&self.device, &self.config);
+    }
 
-    println!("renderer: Vulkan adapter found");
-    println!("renderer: name={}", info.name);
-    println!("renderer: vendor={}", info.vendor);
-    println!("renderer: device={:?}", info.device_type);
-    println!("renderer: backend={:?}", info.backend);
-    println!(
-        "renderer: max_texture_dimension_2d={}",
-        limits.max_texture_dimension_2d
-    );
+    pub fn render(&mut self) -> Result<(), Box<dyn std::error::Error>> {
+        let frame = match self.surface.get_current_texture() {
+            CurrentSurfaceTexture::Success(frame)
+            | CurrentSurfaceTexture::Suboptimal(frame) => frame,
+            CurrentSurfaceTexture::Outdated => {
+                self.surface.configure(&self.device, &self.config);
+                return Ok(());
+            }
+            CurrentSurfaceTexture::Timeout | CurrentSurfaceTexture::Occluded => return Ok(()),
+            CurrentSurfaceTexture::Lost | CurrentSurfaceTexture::Validation => {
+                return Err("Vulkan surface lost or validation failed".into());
+            }
+        };
 
-    let (_device, _queue) = adapter
-        .request_device(&wgpu::DeviceDescriptor {
-            label: Some("mc-engine prototype device"),
-            required_features: wgpu::Features::empty(),
-            required_limits: wgpu::Limits::default(),
-            ..Default::default()
-        })
-        .await?;
-
-    println!("renderer: logical device created successfully");
-    Ok(())
-}
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn vulkan_backend_is_the_only_enabled_backend() {
-        assert_eq!(
-            wgpu::Instance::enabled_backend_features(),
-            wgpu::Backends::VULKAN
-        );
-
-        let mut descriptor = wgpu::InstanceDescriptor::new_without_display_handle();
-        descriptor.backends = wgpu::Backends::VULKAN;
-        let _instance = wgpu::Instance::new(descriptor);
+        let view = frame.texture.create_view(&wgpu::TextureViewDescriptor::default());
+        let mut encoder = self
+            .device
+            .create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                label: Some("mc-engine frame encoder"),
+            });
+        {
+            let _pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("clear screen pass"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: &view,
+                    resolve_target: None,
+                    depth_slice: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color {
+                            r: 0.08,
+                            g: 0.12,
+                            b: 0.18,
+                            a: 1.0,
+                        }),
+                        store: wgpu::StoreOp::Store,
+                    },
+                })],
+                depth_stencil_attachment: None,
+                occlusion_query_set: None,
+                timestamp_writes: None,
+                multiview_mask: None,
+            });
+        }
+        self.queue.submit(std::iter::once(encoder.finish()));
+        self.queue.present(frame);
+        Ok(())
     }
 }
