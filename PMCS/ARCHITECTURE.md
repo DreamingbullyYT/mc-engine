@@ -25,8 +25,9 @@ Game/world/simulation must not depend on winit, wgpu, Android, or OS APIs. Platf
 - `world`: immutable definitions and world data; block state identity; chunk storage and dimension data.
 - `simulation`: deterministic tick boundary; entity/block updates and physics.
 - `player`: controls, camera, raycast interaction, movement/collision.
-- `client`: state machine for title screen, world loading, pause, HUD, inventory.
+- `client`: state machine for title screen, world loading, pause, HUD, inventory, session.
 - `app`: bootstrap, state orchestration, shutdown.
+- `collision`: pure geometry and movement resolution over caller-supplied world-space obstacle AABBs. It does not own world access or decide block-state shapes; the world/player integration layer supplies validated shapes and handles unloaded chunks.
 
 ## Modularization and compatibility rules
 - Use the planned subsystem boundaries as ownership boundaries, not a requirement to create a Cargo crate for every folder.
@@ -34,6 +35,7 @@ Game/world/simulation must not depend on winit, wgpu, Android, or OS APIs. Platf
 - Prefer reducing duplication through private helpers and consolidating repeated logic. Keep code idiomatic and readable; never minify source to lower line count.
 - Platform-specific implementations stay behind platform interfaces; renderer reads world snapshots/meshes and cannot mutate world/game state.
 - Study reference-engine strengths as design inputs, not as a reason to merge their codebases or dependencies.
+- Collision geometry primitives are not parity claims. Validate block-state shapes, entity movement axis order, stepping, borders, fluids, and unloaded-chunk policy against the target Minecraft version before integrating them as vanilla behavior.
 
 ## Testing boundaries
 - Unit tests for parsing, block-state lookup, chunk indexing, collision, deterministic simulation.
