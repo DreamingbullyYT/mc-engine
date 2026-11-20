@@ -220,7 +220,7 @@ mod tests {
 
     #[test]
     fn range_and_invalid_input_return_miss() {
-        let world = world_with_chunks(&[ChunkPos::new(0, 0)]);
+        let mut world = world_with_chunks(&[ChunkPos::new(0, 0)]);
         world.apply(WorldEvent::BlockSet {
             position: BlockPos::new(3, 0, 0),
             state: STONE,
@@ -238,7 +238,7 @@ mod tests {
 
     #[test]
     fn ray_starting_inside_target_reports_zero_distance() {
-        let world = world_with_chunks(&[ChunkPos::new(0, 0)]);
+        let mut world = world_with_chunks(&[ChunkPos::new(0, 0)]);
         world.apply(WorldEvent::BlockSet {
             position: BlockPos::new(0, 0, 0),
             state: STONE,
