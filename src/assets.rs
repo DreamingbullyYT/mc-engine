@@ -43,9 +43,13 @@ impl ResourceId {
 
 fn valid_namespace(value: &str) -> bool {
     !value.is_empty()
+        && value != "."
+        && value != ".."
         && value
             .bytes()
-            .all(|b| {\n                b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_' || b == b'-' || b == b'.'\n            })
+            .all(|b| {
+                b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_' || b == b'-' || b == b'.'
+            })
 }
 
 fn valid_resource_path(value: &str) -> bool {
@@ -188,7 +192,8 @@ mod tests {
         for bad in ["../secret", "a/../../secret", "/absolute", "a\\b", "a//b", "UPPER.png"] {
             assert!(ResourceId::parse(bad).is_err(), "accepted {bad}");
         }
-        assert!(ResourceId::new("../escape", "x").is_err());\n        assert!(ResourceId::new("..", "x").is_err());
+        assert!(ResourceId::new("../escape", "x").is_err());
+        assert!(ResourceId::new("..", "x").is_err());
     }
 
     #[test]
