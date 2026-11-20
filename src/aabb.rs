@@ -9,14 +9,25 @@ pub struct Aabb {
 
 impl Aabb {
     pub fn new(min: [f64; 3], max: [f64; 3]) -> Self {
-        assert!(min.iter().zip(max.iter()).all(|(a, b)| a <= b), "AABB min must not exceed max");
+        assert!(
+            min.iter().zip(max.iter()).all(|(a, b)| a <= b),
+            "AABB min must not exceed max"
+        );
         Self { min, max }
     }
 
     pub fn translated(self, delta: [f64; 3]) -> Self {
         Self::new(
-            [self.min[0] + delta[0], self.min[1] + delta[1], self.min[2] + delta[2]],
-            [self.max[0] + delta[0], self.max[1] + delta[1], self.max[2] + delta[2]],
+            [
+                self.min[0] + delta[0],
+                self.min[1] + delta[1],
+                self.min[2] + delta[2],
+            ],
+            [
+                self.max[0] + delta[0],
+                self.max[1] + delta[1],
+                self.max[2] + delta[2],
+            ],
         )
     }
 
@@ -30,7 +41,11 @@ impl Aabb {
     }
 
     pub fn size(self) -> [f64; 3] {
-        [self.max[0] - self.min[0], self.max[1] - self.min[1], self.max[2] - self.min[2]]
+        [
+            self.max[0] - self.min[0],
+            self.max[1] - self.min[1],
+            self.max[2] - self.min[2],
+        ]
     }
 }
 
