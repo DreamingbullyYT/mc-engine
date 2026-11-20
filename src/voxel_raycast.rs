@@ -222,7 +222,7 @@ mod tests {
             state: STONE,
         });
         assert_eq!(
-            raycast_voxels(&world, [0.5, 0.5, 0.5], [1.0, 0.0, 0.0], 2.0, |_| true),
+            raycast_voxels(&world, [0.5, 0.5, 0.5], [1.0, 0.0, 0.0], 2.0, |s| s == STONE),
             VoxelRayResult::Miss
         );
         assert_eq!(
