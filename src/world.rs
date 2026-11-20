@@ -166,7 +166,6 @@ impl ChunkSection {
     }
 }
 
-
 /// Read-only, owned section data suitable for handing to a background mesh job.
 /// It retains the same sparse/dense representation instead of expanding every
 /// section into a 4096-entry array at snapshot time.
@@ -242,7 +241,6 @@ impl BlockSectionSnapshot {
         self.non_default_count
     }
 }
-
 
 #[derive(Debug)]
 struct Chunk {
@@ -485,7 +483,13 @@ mod tests {
         }
 
         let snapshot = world.section_snapshot(chunk_pos, 0).unwrap();
-        let section = world.chunks.get(&chunk_pos).unwrap().sections.get(&0).unwrap();
+        let section = world
+            .chunks
+            .get(&chunk_pos)
+            .unwrap()
+            .sections
+            .get(&0)
+            .unwrap();
         let (SectionStorage::Dense(world_states), SectionStorage::Dense(snapshot_states)) =
             (&section.storage, &snapshot.storage)
         else {
@@ -503,7 +507,10 @@ mod tests {
         };
         assert!(!Arc::ptr_eq(world_states, snapshot_states));
         assert_eq!(snapshot.get_local(0, 0, 0), Some(STONE));
-        assert_eq!(world.get_block(BlockPos::new(0, 0, 0)), BlockLookup::Known(DIRT));
+        assert_eq!(
+            world.get_block(BlockPos::new(0, 0, 0)),
+            BlockLookup::Known(DIRT)
+        );
     }
 
     #[test]
