@@ -385,7 +385,7 @@ impl Canvas {
     }
 
     fn darken(&mut self, numerator: u16, denominator: u16) {
-        for pixel in self.pixels.chunks_exact_mut(4) {
+        for pixel in self.pixels.as_chunks_mut::<4>().0 {
             for channel in &mut pixel[..3] {
                 *channel = (*channel as u16 * numerator / denominator) as u8;
             }
