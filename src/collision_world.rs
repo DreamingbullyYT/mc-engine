@@ -79,6 +79,16 @@ fn block_range_coordinate(
     Ok(result)
 }
 
+
+/// Collect using the engine's explicit state-to-shape registry.
+pub fn collect_registered_obstacles(
+    world: &World,
+    query: Aabb,
+    registry: &crate::collision_shape_registry::CollisionShapeRegistry,
+) -> Result<Vec<Aabb>, ObstacleQueryError> {
+    collect_obstacles(world, query, |state| registry.get(state))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
