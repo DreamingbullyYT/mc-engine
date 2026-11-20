@@ -10,10 +10,10 @@
 
 ## M1 — Buildable skeleton
 - [ ] Rust workspace/build scaffold
-- [ ] CI compilation and unit-test workflow
+- [x] CI compilation and unit-test workflow
 - [ ] Logging, config, error handling
 - [ ] Platform abstraction boundary
-- [ ] Minimal executable startup/shutdown
+- [x] Minimal desktop executable startup/shutdown
 
 ## M2 — Window and rendering prototype
 - [ ] Window/input initialization on development host
