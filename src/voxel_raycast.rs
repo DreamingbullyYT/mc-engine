@@ -182,7 +182,9 @@ mod tests {
         let result = raycast_voxels(&world, [0.5, 1.5, 0.5], [1.0, 0.0, 0.0], 5.0, |s| {
             s == STONE
         });
-        let VoxelRayResult::Hit(hit) = result else { panic!("expected hit") };
+        let VoxelRayResult::Hit(hit) = result else {
+            panic!("expected hit")
+        };
         assert_eq!(hit.block, BlockPos::new(3, 1, 0));
         assert_eq!(hit.distance, 2.5);
         assert_eq!(hit.point, [3.0, 1.5, 0.5]);
@@ -222,7 +224,13 @@ mod tests {
             state: STONE,
         });
         assert_eq!(
-            raycast_voxels(&world, [0.5, 0.5, 0.5], [1.0, 0.0, 0.0], 2.0, |s| s == STONE),
+            raycast_voxels(
+                &world,
+                [0.5, 0.5, 0.5],
+                [1.0, 0.0, 0.0],
+                2.0,
+                |s| s == STONE
+            ),
             VoxelRayResult::Miss
         );
         assert_eq!(
