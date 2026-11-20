@@ -57,7 +57,7 @@ pub enum BlockLookup {
 }
 
 const SECTION_VOLUME: usize = 16 * 16 * 16;
-const SPARSE_TO_DENSE_THRESHOLD: usize = 64;
+const SPARSE_TO_DENSE_THRESHOLD: usize = 512;
 
 /// Section storage adapts to occupancy: sparse edits stay in a small map,
 /// while dense sections use one contiguous state array for cache-friendly reads.
