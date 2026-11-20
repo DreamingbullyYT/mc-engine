@@ -79,6 +79,9 @@ pub fn raycast_voxels(
     let mut distance = 0.0;
     let mut normal = [0; 3];
     loop {
+        if distance > max_distance {
+            return VoxelRayResult::Miss;
+        }
         match world.get_block(cell) {
             BlockLookup::Unloaded => return VoxelRayResult::Unloaded(cell),
             BlockLookup::Known(state) if is_target(state) => {
