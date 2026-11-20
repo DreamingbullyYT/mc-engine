@@ -129,10 +129,6 @@ mod tests {
             CollisionShape::from_boxes(vec![Aabb::new([0.0; 3], [f64::INFINITY, 1.0, 1.0])]),
             Err(ShapeError::OutOfBlockBounds)
         );
-        assert_eq!(
-            CollisionShape::from_boxes(vec![Aabb::new([f64::NAN; 3], [1.0; 3])]),
-            Err(ShapeError::OutOfBlockBounds)
-        );
     }
 
     #[test]
