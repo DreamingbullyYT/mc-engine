@@ -85,10 +85,9 @@ impl ChunkSection {
 
     fn get(&self, index: u16) -> BlockStateId {
         match &self.storage {
-            SectionStorage::Sparse(overrides) => overrides
-                .get(&index)
-                .copied()
-                .unwrap_or(self.default_state),
+            SectionStorage::Sparse(overrides) => {
+                overrides.get(&index).copied().unwrap_or(self.default_state)
+            }
             SectionStorage::Dense(states) => states[index as usize],
         }
     }
