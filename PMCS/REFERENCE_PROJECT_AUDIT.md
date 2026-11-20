@@ -74,3 +74,28 @@ A fork or derivative is not a separate independent source of ideas. RustCraftMC'
 - Exact source files have not been reviewed for reuse.
 - No code from these repositories has been copied into mc-engine.
 - Our repository is still marked `UNLICENSED`; choose the intended project license before planning code imports or external distribution.
+
+
+## Reuse-first focused source review (2026-11-20)
+
+### MCRE resource-pack subsystem — audited candidate, not imported
+- Repository: https://github.com/mcre-engine/mcre
+- Reviewed commit: `25eea2355d51775278a5dec4492e33edcf82eb94`
+- Exact MIT license text inspected; copyright notice is Dilshad (2025), and MIT notice must be retained for copied substantial portions.
+- Inspected files: `crates/mcre_resource_pack/src/pack.rs`, `lib.rs`, `models.rs`, `blockstates.rs`, and `Cargo.toml`.
+- Useful concepts/code: async platform-agnostic filesystem abstraction; layered packs; raw JSON caching; blockstate/model merge; pack filter handling.
+- Caveats: subsystem depends on MCRE's filesystem, generated/static Minecraft data, world/assets model and multiple crates. Its pack/model loader does not align directly with mc-engine's current minimal asset manager; some filter/merge behavior deserves test review. Do not import the entire crate or dependencies wholesale.
+- Decision: candidate for selective MIT reuse after a narrower function-level review and interface design; no code copied yet.
+
+### PommeMC/Client chunk mesher — high-priority candidate, not imported
+- Repository: https://github.com/PommeMC/Client
+- Reviewed commit: `b262c8a38b268214474b05f93cc702217afba502`
+- Exact LICENSE inspected: GPL-3.0; client manifest says GPL-3.0-or-later. Private use/modification is permitted; any distribution of a covered derivative requires GPL compliance, including source and license obligations. Preserve copyright/license and mark changes if ever distributed.
+- Repository description and README target vanilla server compatibility across Java 1.20–26.3, making it more version-relevant than older 1.8.9 clients.
+- Inspected `pomme-client/src/renderer/chunk/mesher.rs`, `pomme-client/src/renderer/chunk/mod.rs`, `pomme-client/src/world/chunk.rs`, and `pomme-client/Cargo.toml`.
+- Strengths: packed terrain vertex layout, section-level meshes and bounds, separate opaque/cutout/translucent index ranges, visibility/culling, worker scheduling and stale-upload protection.
+- Caveats: code is tightly integrated with PommeMC's world/block/render assets, azalea types, shaderpack support, and extensive dependencies. Importing the whole renderer would be too costly and coupling-heavy.
+- Decision: extract/adapt a focused section-mesh/vertex-packing design (and selected exact code if useful) once mc-engine's chunk/section data and render interface are defined. Track provenance and retain GPL notices. No source copied yet.
+
+### Provenance update
+As of this review, no external engine source has been copied into mc-engine. These are concrete audited reuse candidates; the next integration work should proceed from source-level adaptation rather than scratch-only implementation.
