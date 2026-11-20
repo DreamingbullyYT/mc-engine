@@ -110,7 +110,7 @@ impl AssetManager {
         &self.roots
     }
 
-    pub fn read(&self, id: &ResourceId) -> Result<Vec<u8>, ResourceError> {
+    fn locate(&self, id: &ResourceId) -> Result<PathBuf, ResourceError> {
         let relative = id.relative_path();
         for root in &self.roots {
             let root = match fs::canonicalize(root) {
@@ -118,21 +118,20 @@ impl AssetManager {
                 Err(error) if error.kind() == io::ErrorKind::NotFound => continue,
                 Err(error) => return Err(error.into()),
             };
-            let candidate = root.join(&relative);
-            let candidate = match fs::canonicalize(candidate) {
+            let candidate = match fs::canonicalize(root.join(&relative)) {
                 Ok(path) => path,
                 Err(error) if error.kind() == io::ErrorKind::NotFound => continue,
                 Err(error) => return Err(error.into()),
             };
-            if !candidate.starts_with(&root) {
-                continue;
+            if candidate.starts_with(&root) && candidate.is_file() {
+                return Ok(candidate);
             }
-            if !candidate.is_file() {
-                continue;
-            }
-            return fs::read(candidate).map_err(ResourceError::Io);
         }
         Err(ResourceError::NotFound(id.clone()))
+    }
+
+    pub fn read(&self, id: &ResourceId) -> Result<Vec<u8>, ResourceError> {
+        fs::read(self.locate(id)?).map_err(ResourceError::Io)
     }
 
     pub fn read_text(&self, id: &ResourceId) -> Result<String, ResourceError> {
@@ -142,7 +141,7 @@ impl AssetManager {
     }
 
     pub fn contains(&self, id: &ResourceId) -> bool {
-        self.read(id).is_ok()
+        self.locate(id).is_ok()
     }
 }
 
@@ -189,7 +188,7 @@ mod tests {
         for bad in ["../secret", "a/../../secret", "/absolute", "a\\b", "a//b", "UPPER.png"] {
             assert!(ResourceId::parse(bad).is_err(), "accepted {bad}");
         }
-        assert!(ResourceId::new("../escape", "x").is_err());
+        assert!(ResourceId::new("../escape", "x").is_err());\n        assert!(ResourceId::new("..", "x").is_err());
     }
 
     #[test]
