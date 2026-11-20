@@ -161,6 +161,48 @@ impl AssetManager {
     }
 }
 
+
+/// Decoded RGBA image data suitable for uploading to the renderer.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ImageData {
+    pub width: u32,
+    pub height: u32,
+    pub rgba: Vec<u8>,
+}
+impl ImageData {
+    pub fn decode_png(bytes: &[u8]) -> Result<Self, ResourceError> {
+        let decoder = png::Decoder::new(std::io::Cursor::new(bytes));
+        let mut reader = decoder.read_info()
+            .map_err(|e| ResourceError::InvalidIndex(format!("PNG decode: {e}")))?;
+        reader.set_transformations(png::Transformations::EXPAND | png::Transformations::STRIP_16);
+        let mut buffer = vec![0; reader.output_buffer_size()];
+        let info = reader.next_frame(&mut buffer)
+            .map_err(|e| ResourceError::InvalidIndex(format!("PNG decode: {e}")))?;
+        let source = &buffer[..info.buffer_size()];
+        let mut rgba = Vec::with_capacity((info.width as usize) * (info.height as usize) * 4);
+        match info.color_type {
+            png::ColorType::Rgba => rgba.extend_from_slice(source),
+            png::ColorType::Rgb => {
+                for pixel in source.chunks_exact(3) {
+                    rgba.extend_from_slice(&[pixel[0], pixel[1], pixel[2], 255]);
+                }
+            }
+            png::ColorType::Grayscale => {
+                for &gray in source {
+                    rgba.extend_from_slice(&[gray, gray, gray, 255]);
+                }
+            }
+            png::ColorType::GrayscaleAlpha => {
+                for pixel in source.chunks_exact(2) {
+                    rgba.extend_from_slice(&[pixel[0], pixel[0], pixel[0], pixel[1]]);
+                }
+            }
+            png::ColorType::Indexed => return Err(ResourceError::InvalidIndex("indexed PNG remained after expansion".into())),
+        }
+        Ok(Self { width: info.width, height: info.height, rgba })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -181,6 +223,28 @@ mod tests {
         }
     }
     impl Drop for Temp { fn drop(&mut self) { let _ = fs::remove_dir_all(&self.0); } }
+
+    #[test]
+    fn png_decoder_converts_rgb_to_rgba() {
+        // Valid 1x1 RGB PNG fixture.
+        let png = [
+            0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
+            0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+            0x08, 0x02, 0x00, 0x00, 0x00, 0x90, 0x77, 0x53, 0xde, 0x00, 0x00, 0x00, 0x0c,
+            0x49, 0x44, 0x41, 0x54, 0x08, 0xd7, 0x63, 0xf8, 0xcf, 0xc0, 0x00, 0x00, 0x03,
+            0x01, 0x01, 0x00, 0xc9, 0xfe, 0x92, 0xef, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45,
+            0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
+        ];
+        let image = ImageData::decode_png(&png).expect("decode fixture");
+        assert_eq!((image.width, image.height), (1, 1));
+        assert_eq!(image.rgba.len(), 4);
+        assert_eq!(image.rgba[3], 255);
+    }
+
+    #[test]
+    fn png_decoder_rejects_bad_bytes() {
+        assert!(ImageData::decode_png(b"not png").is_err());
+    }
 
     #[test]
     fn resource_ids_parse_and_reject_traversal() {
