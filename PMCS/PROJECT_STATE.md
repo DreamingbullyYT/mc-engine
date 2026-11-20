@@ -34,7 +34,7 @@ Minecraft Java Edition 26.3 is the proposed baseline. Confirm version metadata, 
 - CI workflow: format, clippy, tests, build
 - Smoke test
 - Prototype dependencies: wgpu 30.0.2 (Vulkan + WGSL only), winit 0.30.13
-- CI now includes an Android ARM64 cross-compile check (currently validating)
+- CI now includes Android ARM64 cross-compilation; earlier CI attempts exposed and fixes were committed for missing Wayland system dependency and deprecated Android SDK `tools` package (latest rerun pending)
 
 ## Next actions
 1. Validate CI on GitHub Actions.
