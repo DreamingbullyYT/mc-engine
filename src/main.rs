@@ -1,6 +1,12 @@
 mod platform;
+mod renderer;
 
 fn main() {
+    if let Err(error) = renderer::initialize() {
+        eprintln!("renderer initialization failed: {error}");
+        std::process::exit(1);
+    }
+
     #[cfg(not(target_os = "android"))]
     if let Err(error) = platform::run() {
         eprintln!("mc-engine startup failed: {error}");
