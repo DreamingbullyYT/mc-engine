@@ -61,13 +61,13 @@ const SPARSE_TO_DENSE_THRESHOLD: usize = 512;
 
 /// Section storage adapts to occupancy: sparse edits stay in a small map,
 /// while dense sections use one contiguous state array for cache-friendly reads.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 enum SectionStorage {
     Sparse(HashMap<u16, BlockStateId>),
     Dense(Box<[BlockStateId; SECTION_VOLUME]>),
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 struct ChunkSection {
     default_state: BlockStateId,
     storage: SectionStorage,
@@ -166,6 +166,84 @@ impl ChunkSection {
     }
 }
 
+
+/// Read-only, owned section data suitable for handing to a background mesh job.
+/// It retains the same sparse/dense representation instead of expanding every
+/// section into a 4096-entry array at snapshot time.
+#[derive(Clone, Debug)]
+pub struct BlockSectionSnapshot {
+    default_state: BlockStateId,
+    storage: SectionStorage,
+    non_default_count: usize,
+}
+
+impl BlockSectionSnapshot {
+    fn from_section(section: &ChunkSection) -> Self {
+        Self {
+            default_state: section.default_state,
+            storage: section.storage.clone(),
+            non_default_count: section.non_default_count,
+        }
+    }
+
+    fn empty(default_state: BlockStateId) -> Self {
+        Self {
+            default_state,
+            storage: SectionStorage::Sparse(HashMap::new()),
+            non_default_count: 0,
+        }
+    }
+
+    /// Reads a section-local state. Coordinates outside 0..16 return None.
+    pub fn get_local(&self, x: u8, y: u8, z: u8) -> Option<BlockStateId> {
+        if x >= 16 || y >= 16 || z >= 16 {
+            return None;
+        }
+        self.get_index(local_index(x, y, z))
+    }
+
+    /// Reads the internal Y-major, then Z, then X index (0..4096).
+    pub fn get_index(&self, index: usize) -> Option<BlockStateId> {
+        if index >= SECTION_VOLUME {
+            return None;
+        }
+        Some(match &self.storage {
+            SectionStorage::Sparse(overrides) => overrides
+                .get(&(index as u16))
+                .copied()
+                .unwrap_or(self.default_state),
+            SectionStorage::Dense(states) => states[index],
+        })
+    }
+
+    /// Iterates only states differing from the section's default.
+    pub fn for_each_non_default(&self, mut visit: impl FnMut(u16, BlockStateId)) {
+        match &self.storage {
+            SectionStorage::Sparse(overrides) => {
+                for (&index, &state) in overrides {
+                    visit(index, state);
+                }
+            }
+            SectionStorage::Dense(states) => {
+                for (index, &state) in states.iter().enumerate() {
+                    if state != self.default_state {
+                        visit(index as u16, state);
+                    }
+                }
+            }
+        }
+    }
+
+    pub const fn default_state(&self) -> BlockStateId {
+        self.default_state
+    }
+
+    pub const fn non_default_count(&self) -> usize {
+        self.non_default_count
+    }
+}
+
+
 #[derive(Debug)]
 struct Chunk {
     default_state: BlockStateId,
@@ -207,6 +285,10 @@ impl Chunk {
                 .set(index, state);
         }
     }
+}
+
+fn local_index(x: u8, y: u8, z: u8) -> usize {
+    ((y as usize) << 8) | ((z as usize) << 4) | x as usize
 }
 
 fn section_key(pos: BlockPos) -> (i32, u16) {
@@ -283,6 +365,16 @@ impl World {
         }
     }
 
+    /// Copies the section's current storage into a read-only mesh-job snapshot.
+    /// A loaded chunk returns a snapshot even when the section is implicit/default.
+    pub fn section_snapshot(&self, position: ChunkPos, section_y: i32) -> Option<BlockSectionSnapshot> {
+        let chunk = self.chunks.get(&position)?;
+        Some(chunk.sections.get(&section_y).map_or_else(
+            || BlockSectionSnapshot::empty(chunk.default_state),
+            BlockSectionSnapshot::from_section,
+        ))
+    }
+
     pub fn is_chunk_loaded(&self, position: ChunkPos) -> bool {
         self.chunks.contains_key(&position)
     }
@@ -332,6 +424,46 @@ mod tests {
         section.set(0, DEFAULT);
         assert!(section.is_empty());
         assert_eq!(section.override_count(), 0);
+    }
+
+    #[test]
+    fn section_snapshot_preserves_default_and_override_states() {
+        let mut world = World::new();
+        let chunk = ChunkPos::new(-1, 2);
+        world.apply(WorldEvent::ChunkLoaded {
+            position: chunk,
+            default_state: DEFAULT,
+        });
+        let section_y = -2;
+        let pos = BlockPos::new(-1, -17, 33);
+        world.apply(WorldEvent::BlockSet { position: pos, state: STONE });
+
+        let snapshot = world.section_snapshot(chunk, section_y).unwrap();
+        assert_eq!(snapshot.default_state(), DEFAULT);
+        assert_eq!(snapshot.non_default_count(), 1);
+        assert_eq!(snapshot.get_local(15, 15, 1), Some(STONE));
+        assert_eq!(snapshot.get_local(0, 0, 0), Some(DEFAULT));
+        assert_eq!(snapshot.get_local(16, 0, 0), None);
+        assert_eq!(snapshot.get_index(SECTION_VOLUME), None);
+
+        let mut seen = Vec::new();
+        snapshot.for_each_non_default(|index, state| seen.push((index, state)));
+        assert_eq!(seen, vec![(local_index(15, 15, 1) as u16, STONE)]);
+
+        // The snapshot is immutable with respect to later world updates.
+        world.apply(WorldEvent::BlockSet { position: pos, state: DIRT });
+        assert_eq!(snapshot.get_local(15, 15, 1), Some(STONE));
+        assert_eq!(world.get_block(pos), BlockLookup::Known(DIRT));
+    }
+
+    #[test]
+    fn loaded_chunk_snapshot_for_implicit_section_has_no_overrides() {
+        let mut world = World::new();
+        let chunk = ChunkPos::new(0, 0);
+        world.apply(WorldEvent::ChunkLoaded { position: chunk, default_state: DEFAULT });
+        let snapshot = world.section_snapshot(chunk, 50).unwrap();
+        assert_eq!(snapshot.non_default_count(), 0);
+        assert_eq!(snapshot.get_local(15, 15, 15), Some(DEFAULT));
     }
 
     #[test]
