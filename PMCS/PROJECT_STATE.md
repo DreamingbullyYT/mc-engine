@@ -11,7 +11,7 @@
 ## Current milestone
 **M0 — Definition and repository bootstrap / graphics prototype validation**
 
-No engine code has been implemented.
+Engine code is still at bootstrap stage; platform prototype implementation begins next.
 
 ## Current objective
 Build a playable vanilla Minecraft Java Edition experience first. The custom modding API is deferred until the vanilla engine is playable and validated.
@@ -34,7 +34,7 @@ Minecraft Java Edition 26.3 is the proposed baseline. Confirm version metadata, 
 - CI workflow: format, clippy, tests, build
 - Smoke test
 - Prototype dependencies: wgpu 30.0.2 (Vulkan + WGSL only), winit 0.30.13
-- CI now includes Android ARM64 cross-compilation; earlier CI attempts exposed and fixes were committed for missing Wayland system dependency and deprecated Android SDK `tools` package (latest rerun pending)
+- CI now includes Android ARM64 cross-compilation; earlier CI attempts exposed and fixes were committed for missing Wayland system dependency and deprecated Android SDK `tools` package (latest run completed successfully on Linux and Android ARM64)
 
 ## Next actions
 1. Validate CI on GitHub Actions.
