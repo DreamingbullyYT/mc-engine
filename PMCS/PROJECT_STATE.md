@@ -44,7 +44,7 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 
 ## Latest CI verification
 - Latest pre-menu CI run `44739220179` on `c07e3f8`: Linux and Android ARM64 **success**.
-- Menu renderer CI run `44740127305` failed at formatting/parser stage: a missing closing parenthesis in the Quit test. Fixed in `77e162d3bf8907abab11c232ed0aaa5521bc4835`; full CI for the newest menu commits is pending. Earlier renderer formatting was corrected in `c62be63f1e0651e87acf62c342a81f4904c580fa`.
+- Menu work initially exposed a missing parenthesis in a Quit test (`77e162d3bf8907abab11c232ed0aaa5521bc4835`) and rustfmt issues across menu/desktop/module declarations. Corrected using the CI rustfmt diffs in commits `c62be63f`, `1ec2787e`, `12b68194`, `6ef6e4c0`, `2e4cab6b`, and `d5fa2533`. Added keyboard focus navigation. Fixed WGSL vertex-index builtin annotation in `de00c30d`. Latest CI is pending.
 - Added bounds tests for negative and infinite collision-shape coordinates in commit `322d3f0dda5d69a0374ddb6c289420aa77447050`. CI exposed that `Aabb::new` rejects NaN at construction (panic), so the invalid shape-level NaN test was removed in `049e41faa558ad49ccbafd507e42d7c444827b2c`. Added dedicated constructor regression tests for NaN and reversed bounds in `3b8657519c8d7d31cf2cd123ae8fd0199606c7a3`.
 
 - CI run `44738973072` on `6569b57` Linux tests failed: 55 passed, 1 failed because the NaN AABB test triggered `Aabb::new`'s constructor assertion. Removed the unreachable shape-level NaN test in `049e41faa558ad49ccbafd507e42d7c444827b2c`, then added explicit AABB constructor regression tests in `3b8657519c8d7d31cf2cd123ae8fd0199606c7a3`. CI pending on latest.
@@ -54,7 +54,7 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 - Reference validation workflow run `44736991238` successfully downloaded and verified official Minecraft 26.3 metadata/client and inspected it. Asset download was skipped (optional); this is reference-validation infrastructure, not gameplay parity proof.
 
 ## Next
-1. Verify CI and fix compile, shader validation, or tests for the new menu pipeline.
+1. Verify newest CI for menu/rasterizer/Vulkan texture pipeline; fix any compiler, shader, lint, or test failures.
 2. Run desktop Vulkan runtime smoke test and capture screenshot if available; confirm title menu renders and clicks work.
 3. Implement menu/world boot flow and asset/resource loading next. Menu's current game/server actions are placeholders.
 3. Capture actual Minecraft 26.3 collision-shape observations and build the fixture comparison runner.
