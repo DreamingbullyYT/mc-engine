@@ -383,7 +383,7 @@ mod tests {
     fn quit_action_returns_exit_signal() {
         let mut menu = Menu::new();
         let quit = *menu.buttons(960, 540).last().unwrap();
-        assert!(menu.click(960, 540, (quit.rect[0] + 10) as f64, (quit.rect[1] + 10) as f64);
+        assert!(menu.click(960, 540, (quit.rect[0] + 10) as f64, (quit.rect[1] + 10) as f64));
     }
 
     #[test]
