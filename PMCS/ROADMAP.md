@@ -22,7 +22,7 @@
 - [x] Boot into title/menu UI (prototype; not vanilla assets/parity)
 - [x] Mouse hover/click + Escape/back + Quit handling
 - [x] Options/video placeholder navigation
-- [ ] Keyboard focus/navigation
+- [x] Keyboard focus/navigation (Up/Down/Enter/Escape)
 - [x] Vulkan-only adapter/device CI
 - [x] Surface/swapchain + clear
 - [x] Triangle draw
