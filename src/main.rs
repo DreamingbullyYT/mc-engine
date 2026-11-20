@@ -1,11 +1,11 @@
 pub mod aabb;
 pub mod assets;
 pub mod block_registry;
+pub mod chunk_mesh;
 pub mod collision;
 pub mod collision_shape;
 pub mod collision_shape_registry;
 pub mod collision_world;
-pub mod chunk_mesh;
 pub mod menu;
 pub mod parity;
 mod platform;
