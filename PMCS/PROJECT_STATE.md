@@ -43,11 +43,11 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 
 ## Latest CI verification
 - CI run `44735501065` on commit `c5b9c9f2acecea3df23f6cb42aa64fd2a3b7a4e2`: Linux **success** and Android ARM64 compile check **success**.
-- Commit `dfa8e638731c079a8ea7d7872a3412884867cfd9`: Linux format check failed due solely to `rustfmt` import ordering in `collision_shape_registry.rs`; Android ARM64 compile check passed. Fixed in commit `4d4600b597ae76c9ee0fe6cfc3e3c6bd6b379402`. CI for follow-up `f21e7edb6d7364c9f23d2bc02f796304ba3c8c2f` is running: format passed; Linux Clippy and tests pending/in progress; Android compile pending/in progress.
+- Commit `dfa8e638731c079a8ea7d7872a3412884867cfd9`: Linux format check failed due solely to `rustfmt` import ordering in `collision_shape_registry.rs`; Android ARM64 compile check passed. Fixed in commit `4d4600b597ae76c9ee0fe6cfc3e3c6bd6b379402`. CI for `f21e7edb6d7364c9f23d2bc02f796304ba3c8c2f` passed formatting but was still running when fixture changes landed. CI for fixture commit `8408a21a44ccfef111598b0b618d6f1dc9593ec2` failed `cargo fmt --check` (only line wrapping in new fixture tests); fixed in `4544cdc833d76db82003ee387cf1c713dec75bec`. New CI is pending.
 - Reference validation workflow run `44736991238` successfully downloaded and verified official Minecraft 26.3 metadata/client and inspected it. Asset download was skipped (optional); this is reference-validation infrastructure, not gameplay parity proof.
 
 ## Next
-1. Verify CI for current fixture commits (format is green; remaining jobs are in progress).
+1. Verify CI for formatting fix `4544cdc833d76db82003ee387cf1c713dec75bec`.
 2. Capture actual Minecraft 26.3 collision-shape observations using a controlled reference method; keep state strings, version and provenance with fixtures. Do not mistake synthetic vectors for parity.
 3. Implement a fixture runner that compares canonicalized box sets against captured vanilla observations, with explicit tolerances and edge cases.
 4. Define loaded/unloaded chunk edge policy and validate it against reference behavior.
