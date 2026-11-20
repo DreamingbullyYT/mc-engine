@@ -123,3 +123,20 @@ Added a minimal named block registry with opaque runtime BlockId, default state 
 
 ## Parity comparison helper
 A small `src/parity.rs` utility compares floating-point observations with absolute/relative tolerance and rejects non-finite inputs or invalid tolerance. It is only a comparison primitive; verified reference fixtures and provenance are still required to claim parity.
+
+## Private-project scope
+The user confirms this repository is a private, personal-use project and does not intend to share or distribute the engine. This affects our engineering priorities: optimize for the user's own Android/Linux devices and workflows, not packaging, public release, or third-party support.
+
+This does **not** mean license conditions can be ignored. Before copying or adapting third-party code, still identify the exact source files, commit, license, notices, and any use restrictions. In particular, do not assume a noncommercial/source-available license automatically permits every form of private use, and do not misrepresent code provenance. Keep a record of all reused material even while the project remains private.
+
+## Required optimization workflow
+For each subsystem, compare the strongest relevant reference approaches, then:
+1. Extract the useful behavior/algorithm and its evidence; distinguish client behavior from server-only designs.
+2. Define the smallest clean module boundary that preserves all current contracts.
+3. Identify duplicate work, allocations, branches, dependencies, and data copies.
+4. Prefer one shared implementation over repeated equivalent logic when this does not alter hooks, event emission, callback ordering, error behavior, or state transitions.
+5. Add tests for both the intended behavior and the compatibility constraints before simplifying.
+6. Measure runtime and memory impact on Android ARM64 and Linux where practical.
+7. Record what changed, what was preserved, test results, and any unresolved parity gaps in PMCS.
+
+The target is the smallest maintainable implementation that provides the required behavior—not the fewest possible lines at any cost.
