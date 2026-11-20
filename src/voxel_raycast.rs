@@ -124,7 +124,10 @@ pub fn raycast_voxels(
 
 fn to_block_pos(position: [f64; 3]) -> Option<BlockPos> {
     let coords = position.map(f64::floor);
-    if coords.iter().any(|v| *v < i32::MIN as f64 || *v > i32::MAX as f64) {
+    if coords
+        .iter()
+        .any(|v| *v < i32::MIN as f64 || *v > i32::MAX as f64)
+    {
         return None;
     }
     Some(BlockPos::new(
@@ -176,13 +179,9 @@ mod tests {
             position: BlockPos::new(3, 1, 0),
             state: STONE,
         });
-        let result = raycast_voxels(
-            &world,
-            [0.5, 1.5, 0.5],
-            [1.0, 0.0, 0.0],
-            5.0,
-            |s| s == STONE,
-        );
+        let result = raycast_voxels(&world, [0.5, 1.5, 0.5], [1.0, 0.0, 0.0], 5.0, |s| {
+            s == STONE
+        });
         let VoxelRayResult::Hit(hit) = result else { panic!("expected hit") };
         assert_eq!(hit.block, BlockPos::new(3, 1, 0));
         assert_eq!(hit.distance, 2.5);
@@ -197,13 +196,9 @@ mod tests {
             position: BlockPos::new(-2, 0, 0),
             state: STONE,
         });
-        let result = raycast_voxels(
-            &world,
-            [0.25, 0.5, 0.5],
-            [-1.0, 0.0, 0.0],
-            4.0,
-            |s| s == STONE,
-        );
+        let result = raycast_voxels(&world, [0.25, 0.5, 0.5], [-1.0, 0.0, 0.0], 4.0, |s| {
+            s == STONE
+        });
         let VoxelRayResult::Hit(hit) = result else { panic!("expected hit") };
         assert_eq!(hit.block, BlockPos::new(-2, 0, 0));
         assert_eq!(hit.face_normal, [1, 0, 0]);
@@ -243,13 +238,9 @@ mod tests {
             position: BlockPos::new(0, 0, 0),
             state: STONE,
         });
-        let VoxelRayResult::Hit(hit) = raycast_voxels(
-            &world,
-            [0.5; 3],
-            [0.0, 1.0, 0.0],
-            2.0,
-            |_| true,
-        ) else {
+        let VoxelRayResult::Hit(hit) =
+            raycast_voxels(&world, [0.5; 3], [0.0, 1.0, 0.0], 2.0, |_| true)
+        else {
             panic!("expected hit")
         };
         assert_eq!(hit.distance, 0.0);
