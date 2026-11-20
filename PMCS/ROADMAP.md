@@ -37,15 +37,17 @@
 - [x] Generic AABB ray-intersection math (not Minecraft targeting parity)
 - [x] Voxel DDA traversal over loaded world cells (not vanilla targeting parity)
 - [x] Generic block-local multi-AABB collision shapes (not yet mapped to vanilla block states)
+- [x] Generic swept-AABB axis resolution and sliding (not yet vanilla entity-movement parity)
+- [ ] Collision obstacle gathering from block states and loaded chunks
+- [ ] Vanilla block-state-to-collision-shape mapping from reference observations
+- [ ] Vanilla movement ordering, step height, border and unloaded-chunk behavior
 - [ ] Asset/resource loading
 - [ ] Block/state representation
 - [ ] Chunk storage and mesh generation
 - [ ] World rendering
 - [ ] Terrain generation
-- [ ] Player movement/camera
-- [ ] Swept-AABB collision resolution and player movement
-- [ ] Vanilla block-state-to-collision-shape mapping from reference observations
-- [ ] Collision/interaction
+- [ ] Player movement/camera integration
+- [ ] Collision/interaction parity fixtures
 - [ ] Breaking/placing blocks
 - [ ] Basic inventory/UI
 - [ ] Save/load
