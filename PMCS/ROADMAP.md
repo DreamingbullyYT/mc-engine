@@ -48,7 +48,7 @@
 - [ ] Vanilla collision-shape mapping and chunk-boundary policy
 - [ ] Vanilla block-state-to-collision-shape mapping from reference observations
 - [ ] Vanilla movement ordering, step height, border and unloaded-chunk behavior
-- [x] Initial layered resource manager (namespaced IDs, overlays, safe paths)\n- [x] Minecraft asset-index JSON parsing and hashed object lookup (SHA-1/size verified; CI pending)\n- [ ] Minecraft asset-index discovery/downloading and renderer integration
+- [x] Initial layered resource manager (namespaced IDs, overlays, safe paths)\n- [x] Launcher version asset-index descriptor parsing\n- [x] Asset-index JSON integrity verification (SHA-1)\n- [x] Hashed asset object lookup with size/SHA-1 verification (CI pending)\n- [ ] Minecraft asset-index discovery/downloading and renderer integration
 - [ ] Block/state representation
 - [ ] Chunk storage and mesh generation
 - [ ] World rendering
