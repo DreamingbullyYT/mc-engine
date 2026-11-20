@@ -42,6 +42,7 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 - Reference strengths and behavior-preserving optimization rules are documented in PMCS; no external engine source has been copied.
 
 ## Latest CI verification
+- Added tests for negative, infinite and NaN collision-shape coordinates in commit `322d3f0dda5d69a0374ddb6c289420aa77447050`; CI will run on latest main.
 
 - CI run 44737690558 on PMCS commit 76b0aac failed Linux `cargo fmt --check` because of one extra blank line at EOF in `src/collision_shape.rs`; Android ARM64 compilation passed. Corrected in commit `bea111637b717d1fca0148bd7fa0d30870795d9a`; CI is running/pending for this correction.
 - CI run `44735501065` on commit `c5b9c9f2acecea3df23f6cb42aa64fd2a3b7a4e2`: Linux **success** and Android ARM64 compile check **success**.
@@ -49,7 +50,7 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 - Reference validation workflow run `44736991238` successfully downloaded and verified official Minecraft 26.3 metadata/client and inspected it. Asset download was skipped (optional); this is reference-validation infrastructure, not gameplay parity proof.
 
 ## Next
-1. Verify CI for formatting fix `bea111637b717d1fca0148bd7fa0d30870795d9a`.
+1. Verify CI for collision-shape bounds tests commit `322d3f0dda5d69a0374ddb6c289420aa77447050` (also includes the formatting fix).
 2. Capture actual Minecraft 26.3 collision-shape observations using a controlled reference method; keep state strings, version and provenance with fixtures. Do not mistake synthetic vectors for parity.
 3. Implement a fixture runner that compares canonicalized box sets against captured vanilla observations, with explicit tolerances and edge cases.
 4. Define loaded/unloaded chunk edge policy and validate it against reference behavior.
