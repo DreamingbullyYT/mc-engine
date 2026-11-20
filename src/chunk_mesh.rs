@@ -229,7 +229,11 @@ mod tests {
                 state: SOLID,
             });
         }
-        let mesh = build_section_mesh(&snapshot(&world, chunk, 0), &SectionNeighbors::default(), opaque);
+        let mesh = build_section_mesh(
+            &snapshot(&world, chunk, 0),
+            &SectionNeighbors::default(),
+            opaque,
+        );
         assert_eq!(mesh.quad_count(), 10);
         assert_eq!(mesh.indices.len(), 60);
     }
@@ -268,7 +272,11 @@ mod tests {
     fn full_default_solid_section_meshes_only_outer_faces() {
         let chunk = ChunkPos::new(0, 0);
         let world = loaded_world(&[chunk], SOLID);
-        let mesh = build_section_mesh(&snapshot(&world, chunk, 0), &SectionNeighbors::default(), opaque);
+        let mesh = build_section_mesh(
+            &snapshot(&world, chunk, 0),
+            &SectionNeighbors::default(),
+            opaque,
+        );
         assert_eq!(mesh.quad_count(), 6 * 16 * 16);
         assert_eq!(mesh.vertices.len(), 6 * 16 * 16 * 4);
     }
