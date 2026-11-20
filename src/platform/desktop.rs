@@ -66,8 +66,7 @@ impl ApplicationHandler for EngineApp {
                 ..
             } => {
                 let size = window.inner_size();
-                let pos = window.cursor_position().unwrap_or_default();
-                if self.menu.click(size.width, size.height, pos.x, pos.y) {
+                if self.menu.activate_hovered(size.width, size.height) {
                     event_loop.exit();
                 } else {
                     window.request_redraw();
@@ -79,9 +78,19 @@ impl ApplicationHandler for EngineApp {
                         self.menu.back();
                         window.request_redraw();
                     }
+                    PhysicalKey::Code(KeyCode::ArrowDown) => {
+                        let size = window.inner_size();
+                        self.menu.move_focus(1, size.width, size.height);
+                        window.request_redraw();
+                    }
+                    PhysicalKey::Code(KeyCode::ArrowUp) => {
+                        let size = window.inner_size();
+                        self.menu.move_focus(-1, size.width, size.height);
+                        window.request_redraw();
+                    }
                     PhysicalKey::Code(KeyCode::Enter) | PhysicalKey::Code(KeyCode::NumpadEnter) => {
                         let size = window.inner_size();
-                        if self.menu.activate_hovered(size.width, size.height) {
+                        if self.menu.activate_focus(size.width, size.height) {
                             event_loop.exit();
                         } else {
                             window.request_redraw();
