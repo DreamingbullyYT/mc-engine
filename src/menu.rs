@@ -216,7 +216,9 @@ impl Canvas {
     }
 
     fn pixel(&mut self, x: i32, y: i32, color: [u8; 4]) {
-        if x < 0 || y < 0 || x >= self.width as i32 || y >= self.height as i32 { return; }
+        if x < 0 || y < 0 || x >= self.width as i32 || y >= self.height as i32 {
+           return;
+       }
         let i = (y as usize * self.width + x as usize) * 4;
         self.pixels[i..i + 4].copy_from_slice(&color);
     }
@@ -262,7 +264,15 @@ impl Canvas {
         self.rect(x + 2, y + h - 3, w - 4, 1, [35, 35, 35, 255]);
     }
 
-    fn text_center(&mut self, text: &str, center_x: i32, center_y: i32, scale: i32, color: [u8; 4], shadow: bool) {
+    fn text_center(
+       &mut self,
+       text: &str,
+       center_x: i32,
+       center_y: i32,
+       scale: i32,
+       color: [u8; 4],
+       shadow: bool,
+   ) {
         let scale = scale.max(1);
         let chars: Vec<char> = text.chars().collect();
         let total = chars.len() as i32 * 6 * scale - scale;
