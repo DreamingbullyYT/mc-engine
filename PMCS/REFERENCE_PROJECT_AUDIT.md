@@ -127,3 +127,10 @@ As of this review, no external engine source has been copied into mc-engine. The
 - Section generations increment only for changed block states and are captured by snapshots, allowing stale mesh results to be detected by comparing generations. Generation wraps at `u64::MAX`.
 - Dense snapshot tests verify shared Arc before mutation, COW after mutation, immutable old data, and enumeration counts. This remains an internal storage/snapshot design, not vanilla parity.
 - Rationale: keep low-occupancy edit workloads sparse while providing contiguous, predictable reads for denser sections. The threshold is provisional and requires profiling before claiming performance improvement.
+
+
+## Initial full-cube section mesher (2026-11-20)
+- Added `src/chunk_mesh.rs`, a generic prototype producing local integer-position vertices and indices for states classified by a caller as full opaque cubes.
+- It culls shared faces between adjacent full cubes, samples six optional section neighbors at section edges, and treats unavailable neighbor sections as open/visible.
+- Tests cover isolated cube (6 faces), adjacent pair (10 faces), boundary face culling when neighbor data is supplied, and a default-solid 16³ section (only 1536 outer quads).
+- This is not copied from PommeMC or MCRE. It is a small independently implemented baseline using the previously added snapshots; no block models, atlas UVs, lighting/AO, fluids, cutout/transparency, partial shapes, render upload, or vanilla parity are claimed. The Pomme mesher remains an audited reference, not imported source.
