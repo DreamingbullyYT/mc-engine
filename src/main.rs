@@ -5,6 +5,7 @@ pub mod collision_shape;
 pub mod collision_shape_registry;
 pub mod collision_world;
 pub mod parity;
+pub mod menu;
 mod platform;
 pub mod raycast;
 mod renderer;
