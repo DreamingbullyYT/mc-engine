@@ -120,7 +120,7 @@ As of this review, no external engine source has been copied into mc-engine. The
 - Reuse decision: valuable candidate for resource-pack/model pipeline. No source copied yet; current engine has no resource-pack format/model pipeline, and importing the entire crate would pull a large dependency graph and Minecraft-version data assumptions. Next audit should identify the smallest MIT-licensed, dependency-light module to adapt once the client has chunk mesh input contracts.
 
 ### Current implementation change: adaptive section storage
-- Added sparse/dense section storage in `src/world.rs`: sparse HashMap for up to 64 non-default states; promotes to a contiguous 4096-entry section when occupancy exceeds 64; demotes when occupancy falls back to 64 or fewer; empty sections are removed.
+- Added sparse/dense section storage in `src/world.rs`: sparse HashMap for up to 512 non-default states; promotes to a contiguous 4096-entry section when occupancy exceeds 512; demotes when occupancy falls back to 512 or fewer; empty sections are removed.
 - This is an independently implemented hybrid design, not copied from either reference. It borrows the general performance goal of compact section storage, but is **not vanilla paletted-container parity** and does not use Minecraft's bit-packed palette format.
 - Regression tests cover promotion, reads through dense storage, demotion, default-state restoration, and empty-section reclamation.
 - Rationale: keep low-occupancy edit workloads sparse while providing contiguous, predictable reads for denser sections. The threshold is provisional and requires profiling before claiming performance improvement.
