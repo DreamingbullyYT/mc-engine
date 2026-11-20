@@ -1,5 +1,4 @@
 use crate::{menu::Menu, renderer::Renderer};
-use crate::{menu::Menu, renderer::Renderer};
 use std::sync::Arc;
 use winit::{
     application::ApplicationHandler,
