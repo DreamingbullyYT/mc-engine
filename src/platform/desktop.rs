@@ -64,11 +64,11 @@ impl ApplicationHandler for EngineApp {
                 }
             }
             WindowEvent::RedrawRequested => {
-                if let Some(renderer) = &mut self.renderer {
-                    if let Err(error) = renderer.render() {
-                        eprintln!("renderer: frame failed: {error}");
-                        event_loop.exit();
-                    }
+                if let Some(renderer) = &mut self.renderer
+                    && let Err(error) = renderer.render()
+                {
+                    eprintln!("renderer: frame failed: {error}");
+                    event_loop.exit();
                 }
             }
             _ => {}
