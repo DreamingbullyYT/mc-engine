@@ -1,6 +1,6 @@
 //! State-to-collision-shape lookup. Vanilla mappings are intentionally kept
 //! separate and must be populated from validated reference data.
-use std::collections::{hash_map::Entry, HashMap};
+use std::collections::{HashMap, hash_map::Entry};
 
 use crate::collision_shape::CollisionShape;
 use crate::world::BlockStateId;
