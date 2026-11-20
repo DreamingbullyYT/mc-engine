@@ -40,7 +40,7 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 - Reference strengths and behavior-preserving optimization rules are documented in PMCS; no external engine source has been copied.
 
 ## Next
-1. Validate Linux and Android CI for the swept-AABB and world broadphase modules; fix any failures before expanding them.
+1. Linux CI on `a841d3f` passed format, Clippy, unit tests, and build. Android ARM64 compile check is still running; confirm it before expanding the collision integration.
 2. Add bounded obstacle gathering from loaded world blocks using an explicit block-state-to-shape resolver; preserve Unloaded as distinct from Known.
 3. Build validated Minecraft 26.3 state-to-collision-shape mappings and movement parity fixtures from controlled reference observations.
 4. Integrate player movement/camera only after collision ordering, step-height, border and unloaded-chunk behavior are validated.
