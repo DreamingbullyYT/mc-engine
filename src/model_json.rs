@@ -113,11 +113,11 @@ mod tests {
                 "from":[0,0,0], "to":[16,16,16],
                 "faces":{"north":{"texture":"#all"},"south":{"texture":"#all"}}
             }]
-        }"##).unwrap();
+        }"##,\n        )\n        .unwrap();
         assert!(model.ambientocclusion);
         assert_eq!(model.elements[0].shade, true);
         assert_eq!(model.elements[0].faces["north"].rotation, 0);
-        assert_eq!(resolve_texture(&model, "#all").unwrap(), "minecraft:block/stone");
+        assert_eq!(\n            resolve_texture(&model, "#all").unwrap(),\n            "minecraft:block/stone"\n        );
     }
 
     #[test]
@@ -125,8 +125,8 @@ mod tests {
         let model: BlockModelJson = serde_json::from_str(r##"{
             "textures":{"side":"#base","base":"minecraft:block/dirt"}
         }"##).unwrap();
-        assert_eq!(resolve_texture(&model, "#side").unwrap(), "minecraft:block/dirt");
-        let cyclic: BlockModelJson = serde_json::from_str(r##"{
+        assert_eq!(\n            resolve_texture(&model, "#side").unwrap(),\n            "minecraft:block/dirt"\n        );
+        let cyclic: BlockModelJson = serde_json::from_str(\n            r##"{
             "textures":{"a":"#b","b":"#a"}
         }"##).unwrap();
         assert_eq!(resolve_texture(&cyclic, "#a"), Err(TextureResolveError::Cycle("a".into())));
