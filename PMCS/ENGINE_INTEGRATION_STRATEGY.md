@@ -74,8 +74,31 @@ Parity test categories:
 - protocol packet behavior
 - world save/load
 
-## Optimization policy
-Correctness and a reproducible baseline first. Optimize based on profiling. Preserve parity tests and functionality. Record CPU/GPU/RAM measurements, device, build, and scenario. Android budgets are first-class; avoid unbounded caches and unnecessary allocations.
+## Optimization and code-size policy (user requirement — binding)
+The user explicitly requires us to learn from the strongest ideas in other Rust Minecraft engines, then independently modularize, optimize, and reduce code size wherever this can be done safely.
+
+1. Preserve behavior first: do not change public function signatures, existing function contracts, hooks/events, callback order, state transitions, data formats, or externally observable behavior merely to shorten code.
+2. Prefer small internal refactors: remove duplicated logic, share private helpers, simplify repeated branches, avoid unnecessary allocations/dependencies, and keep subsystem interfaces narrow.
+3. Never minify, compress formatting, or sacrifice readability/tests to reduce line count. A shorter implementation is only better when it remains clear, maintainable, and equivalent.
+4. Treat API/hook compatibility as a hard constraint. Any intentional contract change requires a separately documented decision and explicit user approval.
+5. Establish baseline tests before refactoring; keep or add regression/parity tests and compare behavior before/after. If equivalence is uncertain, do not perform the refactor.
+6. Profile before performance changes. Record device/CPU/GPU/RAM, build, scenario, and measurements; prioritize Android ARM64 constraints without degrading desktop/Linux validation.
+7. Evaluate each borrowed idea independently; combine complementary strengths behind our own small interfaces instead of importing whole engines or their dependency stacks.
+8. Track both outcomes: code-size/complexity change (where measurable) and runtime/memory effect. Do not claim an optimization based only on fewer lines.
+
+## Reference strengths to translate into our own architecture
+- Oxidecraft: clear client/game/world/assets/protocol separation, milestone discipline, and parity/difference tracking.
+- MCRS: modular ECS/world/protocol/NBT organization; evaluate only boundaries that reduce coupling in our vanilla client.
+- SteelMC: world/chunk simulation, lighting and parallel processing concepts; measure whether each fits our target version and client.
+- NEWorld: systematic parity/regression testing and reproducible behavior comparisons.
+- Minerust: GPU-driven rendering, visibility/culling, indirect submission, and asynchronous chunk/mesh streaming.
+- PommeMC/Client: modern Java-version scope, Vulkan/client rendering, Android build work, and scripted vanilla comparisons.
+- mcre-engine: explicit world events, authoritative mutable world with read-only consumers, and focused modules/crates.
+- Hyperion: deterministic differential traces, simulation, collision/raycast and world-system design; server-only context must not be mistaken for client behavior.
+- RustCraftMC/RustCraft-Public: backend-neutral Vulkan/D3D12 renderer concepts, GPU-local buffers, staging uploads and batching; license restrictions mean concepts only.
+- RustMC: possible 26.3 reference target, but its Horizon-fork lineage means it is not an independent architecture validation source and must not pull this project toward Horizon dependencies.
+
+These are research directions, not implementation claims. Validate repository identity, fork lineage, target version, exact feature evidence, and license before relying on a candidate.
 
 ## Immediate sequence
 1. Stabilize current CI (format/lint/test/build, Android ARM64).
