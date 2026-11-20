@@ -82,7 +82,7 @@ fn is_valid_identifier(identifier: &str) -> bool {
     };
     !namespace.is_empty()
         && !path.is_empty()
-        && !identifier.contains(':')
+        && identifier.matches(':').count() == 1
         && namespace.bytes().all(|byte| {
             byte.is_ascii_lowercase()
                 || byte.is_ascii_digit()
