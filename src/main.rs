@@ -3,8 +3,8 @@ pub mod block_registry;
 pub mod parity;
 mod platform;
 pub mod raycast;
-pub mod voxel_raycast;
 mod renderer;
+pub mod voxel_raycast;
 pub mod world;
 pub mod world_coords;
 
