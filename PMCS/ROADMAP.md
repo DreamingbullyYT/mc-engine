@@ -53,7 +53,7 @@
 - [x] Chunk storage prototype (adaptive sparse/dense section storage; not vanilla palette parity)
 - [x] Generic full-opaque-cube section mesher prototype (synthetic tests; no models/textures/lighting/parity)
 - [x] Adapted block-model JSON schema subset (MCRE MIT; provenance/license recorded; no parity)
-- [ ] Model parent inheritance and blockstate variant/multipart resolution
+- [x] Model parent inheritance (new resolver; CI pending)\n- [ ] Blockstate variant/multipart resolution
 - [ ] Vanilla block-model meshing, atlas UVs, lighting/AO, fluids and partial/cutout/translucent geometry
 - [ ] World rendering
 - [ ] Terrain generation
