@@ -60,10 +60,7 @@ impl ResolvedModel {
 /// Parent IDs without a namespace are interpreted in the minecraft namespace.
 /// Texture maps are inherited then overridden by the child; elements and AO are
 /// inherited unless explicitly present in the child JSON.
-pub fn resolve_model<F>(
-    model_id: &str,
-    mut load: F,
-) -> Result<ResolvedModel, ModelResolveError>
+pub fn resolve_model<F>(model_id: &str, mut load: F) -> Result<ResolvedModel, ModelResolveError>
 where
     F: FnMut(&str) -> Option<String>,
 {
@@ -138,7 +135,12 @@ mod tests {
     use super::*;
 
     fn loader(entries: &[(&str, &str)]) -> impl FnMut(&str) -> Option<String> + '_ {
-        move |id| entries.iter().find(|(key, _)| *key == id).map(|(_, json)| json.to_string())
+        move |id| {
+            entries
+                .iter()
+                .find(|(key, _)| *key == id)
+                .map(|(_, json)| json.to_string())
+        }
     }
 
     #[test]
