@@ -120,3 +120,10 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 
 ## Horizon reuse (2026-11-21)
 - Decision 0003: vendor Horizon code under src/vendor (LGPL-3.0-or-later; licence handling for distribution OPEN). First batch vendored: blockstate parsing/binding/choice, vanilla random streams, Java parseInt. Local: cargo test 109 passed, fmt and clippy clean; CI pending. See PMCS/HORIZON_REUSE_PLAN.md.
+
+
+## Model parent resolver (2026-11-21)
+- Added `src/model_resolver.rs` as a separate inheritance layer, leaving `model_json.rs`'s public parsed schema unchanged.
+- Resolves namespaced and default-`minecraft` parent IDs through a caller-supplied JSON loader; merges parent textures with child overrides; inherits elements and ambient-occlusion unless the child explicitly provides them; explicit `elements: []` clears parent geometry.
+- Detects parent cycles, missing models, and malformed model JSON; recognizes `minecraft:builtin/generated` and `minecraft:builtin/entity` as empty built-in parents.
+- Added tests for texture/elements/AO inheritance, explicit empty elements, AO override, missing parent, cycle, and built-in parent handling. CI is required before calling this validated.
