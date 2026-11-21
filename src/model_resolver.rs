@@ -144,7 +144,7 @@ mod tests {
     #[test]
     fn child_inherits_elements_ao_and_overrides_textures() {
         let models = [
-            ("minecraft:block/base", r#"{"ambientocclusion":false,"textures":{"side":"minecraft:block/stone"},"elements":[{"from":[0,0,0],"to":[16,16,16],"faces":{"north":{"texture":"#side"}}}]}"#),
+            ("minecraft:block/base", r##"{"ambientocclusion":false,"textures":{"side":"minecraft:block/stone"},"elements":[{"from":[0,0,0],"to":[16,16,16],"faces":{"north":{"texture":"#side"}}}]}"##),
             ("minecraft:block/child", r#"{"parent":"block/base","textures":{"side":"minecraft:block/dirt","top":"minecraft:block/grass"}} "#),
         ];
         let resolved = resolve_model("block/child", loader(&models)).unwrap();
