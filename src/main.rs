@@ -12,6 +12,8 @@ pub mod parity;
 mod platform;
 pub mod raycast;
 mod renderer;
+#[allow(dead_code, unused_imports)]
+pub mod vendor;
 pub mod voxel_raycast;
 pub mod world;
 pub mod world_coords;

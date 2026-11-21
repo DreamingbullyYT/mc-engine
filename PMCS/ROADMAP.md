@@ -70,3 +70,6 @@
 
 ## M5 — Modding API
 Deferred until vanilla is playable: specification, hooks/events/registries, lifecycle/compatibility, tests and examples.
+
+- [x] Vendor Horizon blockstate and vanilla RNG modules (0003; LGPL; local tests only)
+- [ ] Vendor Horizon model/resolve/bake with loaders cut, replace model_json.rs
