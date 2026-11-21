@@ -8,6 +8,7 @@ pub mod collision_shape_registry;
 pub mod collision_world;
 pub mod menu;
 pub mod model_json;
+pub mod model_resolver;
 pub mod parity;
 mod platform;
 pub mod raycast;
