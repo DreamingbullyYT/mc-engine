@@ -127,3 +127,6 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 - Resolves namespaced and default-`minecraft` parent IDs through a caller-supplied JSON loader; merges parent textures with child overrides; inherits elements and ambient-occlusion unless the child explicitly provides them; explicit `elements: []` clears parent geometry.
 - Detects parent cycles, missing models, and malformed model JSON; recognizes `minecraft:builtin/generated` and `minecraft:builtin/entity` as empty built-in parents.
 - Added tests for texture/elements/AO inheritance, explicit empty elements, AO override, missing parent, cycle, and built-in parent handling. CI is required before calling this validated.
+
+## Direction (2026-11-22, decision 0005)
+The from-scratch engine on main is the product again. The Horizon fork lives on branch `horizon-fork` as an archive. Next: vendor Horizon model/resolve/bake (loaders cut), then light/mesher/camera pieces per HORIZON_REUSE_PLAN.md.
