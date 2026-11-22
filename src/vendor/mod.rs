@@ -6,4 +6,5 @@ pub mod json;
 pub mod model;
 pub mod random;
 pub mod resolve;
+pub mod stitch;
 pub mod text;
