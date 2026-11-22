@@ -1,6 +1,9 @@
+pub mod bake;
 pub mod blockstate;
 pub mod java_character;
 pub mod jmath;
 pub mod json;
+pub mod model;
 pub mod random;
+pub mod resolve;
 pub mod text;

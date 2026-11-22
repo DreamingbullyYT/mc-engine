@@ -21,3 +21,6 @@ block_registry.rs, raycast.rs/voxel_raycast.rs (no upstream equivalent found). H
 
 ## Our own dedupe candidates (reviewed by reading only)
 World::with_loaded_chunks test helper (~35 lines), shared identifier charset check (assets.rs vs block_registry.rs), shared ray normalisation (raycast vs voxel_raycast), is_sha1_hex helper, section_key vs section_local_y, Aabb array arithmetic, dead public items (parity.rs, Aabb::contains/size) need owner decision.
+
+## Update 2026-11-22
+Done: model.rs, resolve.rs, bake.rs, bake/transform.rs vendored with loaders cut (items 1-3 of 'Next ports'); model_json.rs and model_resolver.rs deleted. Next: atlas packer, then chunk_mesh.rs against bake output, then light, mesher, camera, frustum.
