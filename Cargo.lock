@@ -717,6 +717,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "horizon-light"
+version = "0.1.0"
+dependencies = [
+ "horizon-core",
+ "horizon-threads",
+ "horizon-world",
+]
+
+[[package]]
 name = "horizon-threads"
 version = "0.1.0"
 dependencies = [
