@@ -25,9 +25,6 @@ needless_range_loop = "allow"
 large_enum_variant = "allow"
 
 [dependencies]
-serde = { version = "1.0", features = ["derive"] }
-serde_json = { version = "1.0", features = ["raw_value"] }
-sha1 = "0.10"
 png = "0.17"
 pollster = "0.4.0"
 horizon-core = { path = "crates/horizon-core" }

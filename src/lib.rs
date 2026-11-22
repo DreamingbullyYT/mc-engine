@@ -1,4 +1,4 @@
-pub mod assets;
+pub mod image;
 pub mod menu;
 pub mod platform;
 pub mod renderer;

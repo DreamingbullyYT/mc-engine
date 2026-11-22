@@ -217,7 +217,7 @@ impl Menu {
         &self,
         width: u32,
         height: u32,
-        background: Option<&crate::assets::ImageData>,
+        background: Option<&crate::image::ImageData>,
     ) -> Vec<u8> {
         let w = width.max(1) as usize;
         let h = height.max(1) as usize;
@@ -365,7 +365,7 @@ impl Canvas {
         }
     }
 
-    fn image_cover(&mut self, image: &crate::assets::ImageData) {
+    fn image_cover(&mut self, image: &crate::image::ImageData) {
         let source_w = image.width as usize;
         let source_h = image.height as usize;
         let scale = (self.width as f64 / source_w as f64).max(self.height as f64 / source_h as f64);
@@ -692,7 +692,7 @@ mod tests {
     #[test]
     fn decoded_background_is_scaled_and_darkened_without_changing_canvas_size() {
         let menu = Menu::new();
-        let image = crate::assets::ImageData {
+        let image = crate::image::ImageData {
             width: 1,
             height: 1,
             rgba: vec![200, 100, 50, 255],
@@ -705,7 +705,7 @@ mod tests {
     #[test]
     fn invalid_image_falls_back_to_generated_background() {
         let menu = Menu::new();
-        let invalid = crate::assets::ImageData {
+        let invalid = crate::image::ImageData {
             width: 0,
             height: 0,
             rgba: vec![],

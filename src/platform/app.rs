@@ -1,4 +1,4 @@
-use crate::{assets::ImageData, menu::Menu, renderer::Renderer};
+use crate::{image::ImageData, menu::Menu, renderer::Renderer};
 use std::{fs, sync::Arc};
 use winit::{
     application::ApplicationHandler,
