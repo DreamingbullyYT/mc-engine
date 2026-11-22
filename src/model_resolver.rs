@@ -89,12 +89,11 @@ where
         }
 
         let json = load(&id).ok_or_else(|| ModelResolveError::MissingModel(id.clone()))?;
-        let raw: RawModel = serde_json::from_str(&json).map_err(|error| {
-            ModelResolveError::InvalidJson {
+        let raw: RawModel =
+            serde_json::from_str(&json).map_err(|error| ModelResolveError::InvalidJson {
                 model: id.clone(),
                 message: error.to_string(),
-            }
-        })?;
+            })?;
 
         let mut resolved = if let Some(parent) = raw.parent.as_deref() {
             visit(&normalize_model_id(parent), load, visiting)?
@@ -134,7 +133,7 @@ fn normalize_model_id(id: &str) -> String {
 mod tests {
     use super::*;
 
-    fn loader(entries: &[(&str, &str)]) -> impl FnMut(&str) -> Option<String> + '_ {
+    fn loader<'a>(entries: &'a [(&'a str, &'a str)]) -> impl FnMut(&str) -> Option<String> + 'a {
         move |id| {
             entries
                 .iter()
@@ -146,8 +145,14 @@ mod tests {
     #[test]
     fn child_inherits_elements_ao_and_overrides_textures() {
         let models = [
-            ("minecraft:block/base", r##"{"ambientocclusion":false,"textures":{"side":"minecraft:block/stone"},"elements":[{"from":[0,0,0],"to":[16,16,16],"faces":{"north":{"texture":"#side"}}}]}"##),
-            ("minecraft:block/child", r#"{"parent":"block/base","textures":{"side":"minecraft:block/dirt","top":"minecraft:block/grass"}} "#),
+            (
+                "minecraft:block/base",
+                r##"{"ambientocclusion":false,"textures":{"side":"minecraft:block/stone"},"elements":[{"from":[0,0,0],"to":[16,16,16],"faces":{"north":{"texture":"#side"}}}]}"##,
+            ),
+            (
+                "minecraft:block/child",
+                r#"{"parent":"block/base","textures":{"side":"minecraft:block/dirt","top":"minecraft:block/grass"}} "#,
+            ),
         ];
         let resolved = resolve_model("block/child", loader(&models)).unwrap();
         assert!(!resolved.ambientocclusion);
@@ -159,8 +164,14 @@ mod tests {
     #[test]
     fn explicit_empty_elements_replace_parent_geometry() {
         let models = [
-            ("minecraft:block/base", r#"{"elements":[{"from":[0,0,0],"to":[16,16,16],"faces":{"north":{"texture":"x"}}}]}"#),
-            ("minecraft:block/empty", r#"{"parent":"block/base","elements":[]}"#),
+            (
+                "minecraft:block/base",
+                r#"{"elements":[{"from":[0,0,0],"to":[16,16,16],"faces":{"north":{"texture":"x"}}}]}"#,
+            ),
+            (
+                "minecraft:block/empty",
+                r#"{"parent":"block/base","elements":[]}"#,
+            ),
         ];
         let resolved = resolve_model("block/empty", loader(&models)).unwrap();
         assert!(resolved.elements.is_empty());
@@ -170,9 +181,16 @@ mod tests {
     fn child_can_override_ambient_occlusion() {
         let models = [
             ("minecraft:block/base", r#"{"ambientocclusion":false}"#),
-            ("minecraft:block/child", r#"{"parent":"block/base","ambientocclusion":true}"#),
+            (
+                "minecraft:block/child",
+                r#"{"parent":"block/base","ambientocclusion":true}"#,
+            ),
         ];
-        assert!(resolve_model("block/child", loader(&models)).unwrap().ambientocclusion);
+        assert!(
+            resolve_model("block/child", loader(&models))
+                .unwrap()
+                .ambientocclusion
+        );
     }
 
     #[test]
@@ -180,7 +198,9 @@ mod tests {
         let missing = [("minecraft:block/child", r#"{"parent":"block/nope"}"#)];
         assert_eq!(
             resolve_model("block/child", loader(&missing)),
-            Err(ModelResolveError::MissingModel("minecraft:block/nope".into()))
+            Err(ModelResolveError::MissingModel(
+                "minecraft:block/nope".into()
+            ))
         );
         let cyclic = [
             ("minecraft:block/a", r#"{"parent":"block/b"}"#),
@@ -194,7 +214,7 @@ mod tests {
 
     #[test]
     fn recognizes_vanilla_builtin_parent_ids() {
-        let resolved = resolve_model("block/generated", |_| None).unwrap();
+        let resolved = resolve_model("builtin/generated", |_| None).unwrap();
         assert!(resolved.elements.is_empty());
         assert!(resolved.textures.is_empty());
     }

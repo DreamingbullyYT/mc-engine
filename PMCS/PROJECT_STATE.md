@@ -130,3 +130,4 @@ Minecraft Java Edition 26.3 is proposed; version/runtime details still need conf
 
 ## Direction (2026-11-22, decision 0005)
 The from-scratch engine on main is the product again. The Horizon fork lives on branch `horizon-fork` as an archive. Next: vendor Horizon model/resolve/bake (loaders cut), then light/mesher/camera pieces per HORIZON_REUSE_PLAN.md.
+- 2026-11-22: fixed CI on main (rustfmt in model_resolver.rs, a test helper lifetime, and the builtin-parent test used `block/generated` instead of `builtin/generated`). Local: 114 passed, 2 ignored; fmt and clippy clean. NOTE: model_resolver.rs (parent inheritance, written 2026-11-21 by another session) overlaps Horizon's resolve.rs plan; decide whether to keep it or replace it with the vendored Horizon resolver.
