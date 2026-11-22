@@ -7,7 +7,18 @@ description = "Minecraft Java Edition-compatible engine, built from scratch"
 
 [workspace]
 resolver = "3"
-members = ["."]
+members = [".", "crates/horizon-core", "crates/horizon-assets", "crates/horizon-world", "crates/horizon-threads", "crates/horizon-guest-stack"]
+
+[workspace.package]
+edition = "2024"
+license = "LGPL-3.0-or-later"
+rust-version = "1.95"
+
+[workspace.lints.clippy]
+too_many_arguments = "allow"
+type_complexity = "allow"
+needless_range_loop = "allow"
+large_enum_variant = "allow"
 
 [dependencies]
 serde = { version = "1.0", features = ["derive"] }
@@ -15,10 +26,11 @@ serde_json = { version = "1.0", features = ["raw_value"] }
 sha1 = "0.10"
 png = "0.17"
 pollster = "0.4.0"
+horizon-core = { path = "crates/horizon-core" }
+horizon-assets = { path = "crates/horizon-assets" }
+horizon-world = { path = "crates/horizon-world" }
 wgpu = { version = "30.0.2", default-features = false, features = ["std", "vulkan", "wgsl"] }
 winit = { version = "0.30.13", default-features = false, features = ["rwh_06", "x11", "android-native-activity"] }
 
 [dev-dependencies]
 
-[features]
-rng-trace = []

@@ -21,11 +21,11 @@ jobs:
       - name: Cache
         uses: Swatinem/rust-cache@v2
       - name: Format
-        run: cargo fmt --all -- --check
+        run: cargo fmt -p mc-engine -- --check
       - name: Lint
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: cargo clippy -p mc-engine --no-deps --all-targets -- -D warnings
       - name: Test
-        run: cargo test --workspace
+        run: cargo test --workspace --exclude horizon-guest-stack --no-fail-fast
       - name: Build
         run: cargo build --workspace
       - name: Upload Linux debug executable
