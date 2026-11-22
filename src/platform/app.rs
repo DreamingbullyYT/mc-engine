@@ -2,7 +2,7 @@ use crate::{assets::ImageData, menu::Menu, renderer::Renderer};
 use std::{fs, sync::Arc};
 use winit::{
     application::ApplicationHandler,
-    event::{ElementState, MouseButton, WindowEvent},
+    event::{ElementState, MouseButton, TouchPhase, WindowEvent},
     event_loop::{ActiveEventLoop, ControlFlow, EventLoop},
     keyboard::{KeyCode, PhysicalKey},
     window::{Window, WindowId},
@@ -62,6 +62,17 @@ impl ApplicationHandler for EngineApp {
                 self.menu.cursor_moved(position.x, position.y);
                 window.request_redraw();
             }
+            WindowEvent::Touch(touch) => {
+                self.menu.cursor_moved(touch.location.x, touch.location.y);
+                if touch.phase == TouchPhase::Started {
+                    let size = window.inner_size();
+                    if self.menu.activate_hovered(size.width, size.height) {
+                        event_loop.exit();
+                        return;
+                    }
+                }
+                window.request_redraw();
+            }
             WindowEvent::MouseInput {
                 state: ElementState::Pressed,
                 button: MouseButton::Left,
@@ -119,8 +130,7 @@ impl ApplicationHandler for EngineApp {
         }
     }
 }
-pub fn run() -> Result<(), Box<dyn std::error::Error>> {
-    let event_loop = EventLoop::new()?;
+pub fn run(event_loop: EventLoop<()>) -> Result<(), Box<dyn std::error::Error>> {
     let mut app = EngineApp {
         window: None,
         renderer: None,

@@ -5,6 +5,10 @@ edition = "2024"
 license = "UNLICENSED"
 description = "Minecraft Java Edition-compatible engine, built from scratch"
 
+[lib]
+name = "mc_engine"
+crate-type = ["cdylib", "rlib"]
+
 [workspace]
 resolver = "3"
 members = [".", "crates/horizon-core", "crates/horizon-assets", "crates/horizon-world", "crates/horizon-threads", "crates/horizon-guest-stack"]
