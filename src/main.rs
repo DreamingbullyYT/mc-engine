@@ -1,21 +1,9 @@
-pub mod aabb;
 pub mod assets;
-pub mod block_registry;
-pub mod chunk_mesh;
-pub mod collision;
-pub mod collision_shape;
-pub mod collision_shape_registry;
-pub mod collision_world;
 pub mod menu;
-pub mod parity;
 mod platform;
-pub mod raycast;
 mod renderer;
 #[allow(dead_code)]
-pub mod stitch;
-pub mod voxel_raycast;
-pub mod world;
-pub mod world_coords;
+mod stitch;
 
 fn main() {
     #[cfg(not(target_os = "android"))]
