@@ -1,5 +1,6 @@
 pub mod image;
 pub mod menu;
+pub mod mesh;
 pub mod platform;
 pub mod renderer;
 pub mod stitch;
