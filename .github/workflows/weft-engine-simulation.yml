@@ -48,7 +48,7 @@ jobs:
         run: |
           cargo metadata --format-version 1 > /tmp/weft-metadata.json
           echo "Cargo.lock changes required by current manifests:"
-          git diff -- engine/Cargo.lock || true
+          git diff -- Cargo.lock || true
 
       - name: Check all workspace targets
         working-directory: engine
