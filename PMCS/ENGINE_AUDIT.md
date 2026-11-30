@@ -145,3 +145,31 @@ The same run then compiled most workspace dependencies and reached the local `we
 Both exact files have now been restored from the pinned upstream commit `a263e71763d2de7fe2fc7d650b4e548ae212d164` (font descriptor blob `f57e151cb98a0afdb79f25a8cd28ccbaa2089875`; PNG blob `b971ced6f8ed776950e25c48517e723a9f6e0b0a`) in commit `5e6796ca2ed8172ecd21d91c742de08d4689cdfc`. No substitute font or generated asset was introduced.
 
 The workflow has been returned to reproducible locked mode: metadata and workspace checks both use `--locked`. It now also runs `cargo test -p weft_render --lib --locked` after the workspace check. The next push-triggered run is the validation of the corrected lockfile and restored assets. Until it passes, M1 remains incomplete.
+
+## Successful Linux baseline validation (2026-12-01)
+
+Run #15 (`713fbcdb671d20bb68d9fd5d0c9bd26de527ea6b`) completed successfully on GitHub-hosted Ubuntu x86_64 with Rust 1.100.1. All workflow steps passed, including:
+- `cargo metadata --locked --format-version 1`
+- `cargo check --workspace --all-targets --locked`
+- `cargo test -p weft_render --lib --locked`
+
+This confirms the selected Linux workspace baseline and the three backend-neutral renderer tests compile and pass. It does not confirm Android or other host-platform builds, APK packaging, runtime rendering, or device behavior.
+
+A pinned-source comparison found 433/433 selected upstream workspace files present and 228/228 engine asset files present after restoring the omitted resources. The full-assets commit is `3144879d7f9504a558992a7d7ed076511f8ac742`; run #16 for that exact commit was still in progress at the time of this update.
+
+### Platform matrix
+
+| Target | Status | Evidence |
+|---|---|---|
+| Linux x86_64 | PASS | Actions run #15; locked metadata, full workspace check, renderer library tests |
+| Android arm64 | Not tested | No Android cross-build/APK/device result yet |
+| Windows | Not tested | No Windows CI job |
+| macOS | Not tested | No macOS CI job |
+
+### Current baseline caveats
+
+- M1 is complete for the selected pinned Linux workspace baseline only.
+- M0 dependency-license verification remains open; upstream source snapshot and MPL-2.0 provenance are documented, but dependency-license audit is not complete.
+- The imported engine remains game/voxel-oriented in app loop, world, physics, content registry and portions of ABI.
+- `weft_render` remains a low-level rendering API, not a complete general scene/rendering layer.
+- No Android APK or device test is established.
