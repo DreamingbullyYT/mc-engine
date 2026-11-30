@@ -7,7 +7,6 @@ on:
     paths:
       - "engine/**"
       - ".github/workflows/weft-engine-simulation.yml"
-      - "PMCS/**"
 
 permissions:
   contents: read
