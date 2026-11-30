@@ -1,75 +1,81 @@
-# Roadmap
+# Weft Engine Roadmap
 
-## M0 — Project definition
-- [x] Repository and PMCS
-- [x] Reference strategy (official metadata/CDN, temporary verified downloads)
-- [x] Minecraft 26.3 reference metadata validation in CI
-- [x] Surface + clear pass validation
-- [x] Triangle pipeline/draw validation (Linux + Android ARM64)
-- [ ] Lock technical baseline
-- [x] Modular integration and parity strategy drafted
-- [ ] Audit reference-project licenses and provenance before code reuse
+**Target:** Android-first general-purpose Rust engine with one app containing Weft Lab and Weft Editor. This roadmap supersedes the earlier Minecraft-Java-first milestone ordering.
 
-## M1 — Buildable skeleton
-- [x] Rust scaffold
-- [x] CI format, lint, tests, build
-- [ ] Logging/config/error handling
-- [x] Platform abstraction
-- [x] Desktop startup/shutdown
+## M0 — Direction and source audit
+- [x] User selected Android as primary platform.
+- [x] User selected one application containing both Lab and Editor.
+- [x] User selected hybrid reuse: preserve good existing code, selectively adapt Weft, replace limitations.
+- [x] Inspect current mc-engine package, Android entry, renderer, CI, PMCS and license declarations.
+- [x] Inspect Weft workspace, render backends, Android packaging, SDK/mod loader, camera and voxel physics.
+- [ ] Complete file-level license/provenance matrix before importing source.
+- [ ] Decide exact Weft source commit/tag to pin for any future adaptation.
+- [ ] Reconcile root package UNLICENSED with workspace LGPL-3.0-or-later.
 
-## M2 — Rendering prototype
-- [x] Desktop window and lifecycle
-- [x] Boot into title/menu UI (prototype; not vanilla assets/parity)
-- [x] Mouse hover/click + Escape/back + Quit handling
-- [x] Options/video placeholder navigation
-- [x] Keyboard focus/navigation (Up/Down/Enter/Escape)
-- [x] Vulkan-only adapter/device CI
-- [x] Surface/swapchain + clear
-- [x] Triangle draw
-- [x] Depth-tested colored cube source implementation
-- [ ] Camera and controls
-- [ ] Frame pacing
-- [ ] Robust surface recovery
-- [ ] Android runtime lifecycle and hardware test
-- [ ] Textured cube
+## M1 — Android installable baseline
+- [ ] Build an installable ARM64 APK from the existing mc-engine runtime.
+- [ ] Add reproducible debug APK packaging/signing in GitHub Actions.
+- [ ] Add app identity, icon, version metadata and crash/log export.
+- [ ] Validate launch, touch, pause/resume, back navigation, resize/rotation, Vulkan surface recovery and storage on a physical Android device.
+- [ ] Keep Linux format, lint, tests and build green.
 
-## M3 — Playable vanilla foundation
-- [x] Collision-shape fixture format and synthetic geometry sanity tests (not vanilla parity)
-- [ ] Parity harness and reference evidence ledger
-- [x] Initial world state/event model (not yet reference-validated)
-- [x] Initial named block registry (runtime IDs; not vanilla registry parity)
-- [x] Float parity comparison utility (reference fixtures still needed)
-- [x] Generic AABB ray-intersection math (not Minecraft targeting parity)
-- [x] Voxel DDA traversal over loaded world cells (not vanilla targeting parity)
-- [x] Generic block-local multi-AABB collision shapes (not yet mapped to vanilla block states)
-- [x] Generic swept-AABB axis resolution and sliding (not yet vanilla entity-movement parity)
-- [x] Generic collision obstacle gathering from loaded world cells with explicit state-shape resolver and unloaded/missing-state errors
-- [x] Explicit state-to-shape registry with missing vs empty-state distinction
-- [ ] Vanilla collision-shape mapping and chunk-boundary policy
-- [ ] Vanilla block-state-to-collision-shape mapping from reference observations
-- [ ] Vanilla movement ordering, step height, border and unloaded-chunk behavior
-- [x] Initial layered resource manager (namespaced IDs, overlays, safe paths)\n- [x] Launcher version asset-index descriptor parsing\n- [x] Asset-index JSON integrity verification (SHA-1)\n- [x] Hashed asset object lookup with size/SHA-1 verification (CI pending)\n- [x] PNG decode to RGBA texture data (not yet wired to renderer; CI pending)\n- [ ] Minecraft asset-index discovery/downloading and renderer integration
-- [ ] Block/state representation
-- [x] Chunk storage prototype (adaptive sparse/dense section storage; not vanilla palette parity)
-- [x] Generic full-opaque-cube section mesher prototype (synthetic tests; no models/textures/lighting/parity)
-- [x] Adapted block-model JSON schema subset (MCRE MIT; provenance/license recorded; no parity)
-- [x] Model parent inheritance (new resolver; CI pending)\n- [ ] Blockstate variant/multipart resolution
-- [ ] Vanilla block-model meshing, atlas UVs, lighting/AO, fluids and partial/cutout/translucent geometry
-- [ ] World rendering
-- [ ] Terrain generation
-- [ ] Player movement/camera integration
-- [ ] Collision/interaction parity fixtures
-- [ ] Breaking/placing blocks
-- [ ] Basic inventory/UI
-- [ ] Save/load
-- [ ] Vanilla menus and game-state integration (prototype title UI exists)
-- [ ] First playable single-player world
+## M2 — Weft Lab + Editor application shell
+- [ ] One APK with a clear Lab / Editor mode switch.
+- [ ] Lab dashboard with device/GPU information, FPS, frame time, memory and test results.
+- [ ] Editor shell with project browser, viewport, scene tree, inspector and console placeholders.
+- [ ] Touch-first responsive layout and persistent test logs.
+- [ ] Add automated startup and navigation smoke tests.
 
-## M4 — Vanilla parity expansion
-- [ ] Entities/AI, crafting/progression, lighting/environment, redstone, biomes/dimensions, audio, multiplayer scope, regression/parity tests
+## M3 — General renderer foundation
+- [ ] Audit current wgpu path and Weft's backend-neutral renderer.
+- [ ] Define resource, pipeline, render-pass, command submission and surface recovery contracts.
+- [ ] Implement a minimal 2D sprite renderer and deterministic 2D test scene.
+- [ ] Implement a minimal general 3D mesh/material renderer and deterministic 3D test scene.
+- [ ] Keep voxel terrain as an optional renderer module.
+- [ ] Add GPU validation and frame-time diagnostics.
 
-## M5 — Modding API
-Deferred until vanilla is playable: specification, hooks/events/registries, lifecycle/compatibility, tests and examples.
+## M4 — Scene and project model
+- [ ] Define versioned project and scene formats.
+- [ ] Implement scene tree, nodes, components, properties and lifecycle.
+- [ ] Add serialization, migrations, undo/redo foundation and asset references.
+- [ ] Make Lab and Editor operate on the same runtime scene data.
 
-- [x] Vendor Horizon blockstate and vanilla RNG modules (0003; LGPL; local tests only)
-- [ ] Vendor Horizon model/resolve/bake with loaders cut, replace model_json.rs
+## M5 — Physics
+- [ ] Define independent Physics 2D and Physics 3D APIs.
+- [ ] Evaluate Rapier/Parry and other Rust candidates by license, Android support, performance and editor integration.
+- [ ] Add collision, rigid bodies, joints and deterministic test scenes.
+- [ ] Isolate the existing voxel collision adapter from general physics.
+
+## M6 — Engine services
+- [ ] Asset import pipeline, asynchronous loading, cache and editor previews.
+- [ ] UI system, input/action maps, audio and animation.
+- [ ] Diagnostics, profiler, memory reporting and crash recovery.
+- [ ] Mobile lifecycle and low-memory handling.
+
+## M7 — Modding and local build
+- [ ] Define stable versioned mod ABI and public Rust SDK.
+- [ ] Add dependency resolution, package validation, lifecycle, diagnostics and examples.
+- [ ] Add native trusted-mod loading.
+- [ ] Prototype Rust mod compilation on Android; measure download size, storage, build time, memory and thermal impact.
+- [ ] Evaluate WASM/script sandbox for untrusted mods.
+- [ ] Verify ABI mismatch and malicious/invalid package rejection.
+
+## M8 — Editor capability
+- [ ] Project creation/open/save.
+- [ ] Scene tree editing, inspector, asset browser and viewport controls.
+- [ ] Touch selection, move/rotate/scale gizmos, undo/redo.
+- [ ] Import/export and run project from editor.
+- [ ] Mod management and build feedback.
+
+## M9 — Benchmark and release gates
+- [ ] Establish repeatable Android 2D and 3D benchmark scenes.
+- [ ] Compare against Godot on the same device and matched settings.
+- [ ] Publish performance and feature coverage with reproducible data.
+- [ ] Define compatibility, save format, ABI and upgrade policy.
+- [ ] Only claim engine-level competition where tests demonstrate it.
+
+## Rules
+- Push small, verified milestones frequently.
+- Do not claim an APK or device test exists until the artifact is produced and installed.
+- No wholesale Weft merge and no code reuse before file-level license/provenance review.
+- Keep optional features out of the core until a real test case needs them.
