@@ -38,3 +38,7 @@ Both use the same engine runtime and project format. Avoid two independent appli
 ## Current source audit
 
 See [ENGINE_AUDIT.md](ENGINE_AUDIT.md) for the initial source-level audit of the imported Weft code, evidence paths, and recommended extraction sequence. The audit is not a build report; baseline CI evidence is still required before broad refactoring.
+
+## Android app shell boundary
+
+The imported `engine/crates/android` entry crate is game-specific: it unpacks `assets/game.zip` and calls the voxel game's `run_android`. Keep that upstream path intact. The neutral Android app shell will be a separate `weft_android_shell` crate using winit + `weft_render` + Vulkan, with no dependency on game content or `mods/base`. See [M2 Android shell design](M2_ANDROID_SHELL.md).
