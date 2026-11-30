@@ -76,3 +76,9 @@ This does **not** establish a Rust compilation failure: Cargo was not shown to h
 
 
 A follow-up run (#7, head commit `6eb21759b773902cb5f405cd036519da56fefeb7`) was triggered by the workflow-only change and also failed before any steps were exposed. Its job response had `steps: null` and `logs_url: null`. This confirms the problem is not caused only by PMCS path-triggered runs; the runner/setup issue remains unresolved.
+
+## CI retry observed on 2026-12-01
+
+The failed Linux workspace job from run #7 was re-run as attempt 2. GitHub accepted the retry, but the new job (ID `142252453484`) again completed with `failure` and exposed no steps or log URL. This reproduces the same pre-run failure on a retry; it still does not identify whether the cause is billing/quota, repository/account Actions policy, or GitHub runner provisioning. No Cargo command is shown to have executed.
+
+The GitHub connector available during this audit does not expose the repository Actions settings or the check-run annotation needed to read the backend rejection reason. Do not change Rust source or keep editing runner labels based on this evidence. Next diagnostic should be performed in GitHub's UI: inspect the failed run's top-level annotations, then check account Billing/Usage for Actions minutes and spending limits, and Settings → Actions → General to confirm hosted runners are allowed. If those are clean and the annotation gives no reason, send GitHub Support the run URL and job ID above.
