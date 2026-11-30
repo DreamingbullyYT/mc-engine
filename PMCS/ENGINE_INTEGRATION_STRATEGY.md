@@ -148,3 +148,24 @@ The target is the smallest maintainable implementation that provides the require
 - GPL-3.0 sources such as PommeMC/Client are technically usable for this private modified project, but importing their code may require the combined derivative to be GPL when distributed. Do not import GPL code without recording the exact files/revision and license notices, and make the user aware of future distribution consequences.
 - Current section-storage optimization is independently written. It is a provisional hybrid sparse/dense representation; no Pomme source has been copied.
 - Every reused module must have a provenance entry: repository URL, exact commit, source file(s), SPDX/license, modifications, dependency changes, and tests validating behavior.
+
+
+## Architecture pivot — Weft Engine (2026-11-30)
+
+The user selected an Android-first, hybrid Weft Engine direction: one Android application with Weft Lab and Weft Editor; preserve useful mc-engine foundations; selectively adapt Weft; replace voxel/game-specific limitations to support general-purpose 2D and 3D games.
+
+Weft audit outcome:
+- Strong candidates: backend-neutral render interface, Vulkan/wgpu backend separation, versioned native mod ABI/SDK, base-game-as-mod pattern, mod registration/edit/replace hooks, diagnostics and Android APK packaging.
+- Not general-purpose foundations: Weft's 16³ voxel chunk world, GPU terrain generation, voxel-specific client/server, block collision movement and top-down camera. These belong in an optional voxel module/sample.
+- Native Rust libraries are not sandboxed. Treat them as trusted code; investigate WASM/script isolation for untrusted mods.
+- Weft's Android build packages prebuilt ARM64 native libraries into an APK. This does not prove that Rust mods can be compiled on-device.
+
+Target-repository audit outcome:
+- Keep the existing winit Android NativeActivity bootstrap and wgpu/Vulkan path as the initial baseline.
+- Keep asset/resource validation and generic geometry foundations after regression tests.
+- Current CI builds an Android ARM64 shared library but does not produce an installable APK.
+- Current renderer is a menu-canvas path, not a general 2D/3D scene renderer.
+- The repository contains Horizon-derived crate names; audit exact provenance and license before retaining or adapting them.
+- Root package UNLICENSED conflicts with workspace LGPL-3.0-or-later; resolve before code import or distribution.
+
+No Weft source was copied as part of this pivot/audit. See WEFT_AUDIT.md, ARCHITECTURE.md and ROADMAP.md.
