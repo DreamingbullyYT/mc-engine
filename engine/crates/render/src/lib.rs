@@ -485,7 +485,7 @@ mod tests {
     fn slab_reuses_removed_slots() {
         let mut slab = Slab::default();
         let first = slab.insert("first");
-        let second = slab.insert("second);
+        let second = slab.insert("second");
 
         assert_eq!(slab.remove(first), Some("first"));
         let replacement = slab.insert("replacement");
