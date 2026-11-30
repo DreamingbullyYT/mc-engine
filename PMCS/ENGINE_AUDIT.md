@@ -100,3 +100,7 @@ Limitations to preserve in the design:
 - `weft_render` depends on `weft_noise` only for `weft_noise::fnv` in `shader.rs`, where it hashes WGSL source for a cache key. The noise crate otherwise contains world/terrain-oriented fixed-point noise and per-column cache code. This is a small but concrete layering leak: after baseline verification, move the generic hash into a neutral utility module/crate or give the render crate a local tested hash helper, then remove the terrain-noise dependency.
 
 Recommended first vertical slice (still not implemented): create the smallest independent scene/draw example that uses `weft_render` directly, creates one pipeline and a simple buffer/texture, and draws a triangle or quad without importing `weft_engine`, `Content`, `WorldMeta`, `world::Cube` or block registries. Prefer an off-screen target/capture test where the backend permits it. This will test the real reusable boundary before any large refactor.
+
+## Toolchain sanity check (2026-12-01)
+
+The workspace manifest declares `rust-version = "1.95"` and the CI installs the `stable` channel. The current stable release is Rust 1.100.1 (2026-11-27), so the workflow's selected channel is newer than the declared minimum. This does not explain the observed job failure because no runner was allocated and no toolchain-install step ran. Once CI starts executing, record the exact `rustc --version` and `cargo --version` in the build log for reproducibility.
