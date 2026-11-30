@@ -144,3 +144,27 @@ The from-scratch engine on main is the product again. The Horizon fork lives on 
 - 2026-11-22 mesher finding (agent audit, not built): Horizon's mesher (mesher.rs 3,030 lines + sides 824, lighting 589, packed 423, fluid 850) cannot be lifted alone. MeshTables/MeshCtx take the client-wide `Assets`/`RenderAssets` (sprite layers, animations, model_catalog, CTM `connected`, `fusion`, mod pipelines, PBR); baked faces come from models/catalog.rs (1,004 lines, needs sprites, packs, resource_source); tint needs biome.rs (1,331), environment::Colormap (1,588, polytone) and fluid_models (499); about 105 mesher.rs lines are threaded through shader-pack/CTM/leaf-culling/mod-tint switches, and cutting shader-pack format changes fluid/packed output. Estimated 5-6k extra lines plus edits inside mesher core.
 - Decision for the next step: write our own small mesher glue (culling by registry facts, quads from horizon-assets bake, tint from a vanilla colormap) and copy only the pure formulas from Horizon (lighting.rs smooth light/AO, packed vertex packing, biome colormap sampling) with their tests, instead of porting the tangled core. Fall back to the full port (catalog + biome as their own crate first) only if parity tests against vanilla data need it.
 - 2026-11-23: src/mesh.rs (~90 lines) added: `Blocks` trait (state, baked quads, FaceVisibility-style `visible`), vanilla culling via ModelQuad.cull, vanilla directional shade, `mesh()` over a cube. Not yet done: smooth light/AO (copy from Horizon lighting.rs), biome tint, fluids, atlas UV placement, GPU upload.
+
+
+---
+
+## Current authoritative direction — Weft Engine pivot (2026-11-30)
+
+The user has accepted an Android-first hybrid general-purpose engine direction:
+- Platform: Android.
+- Application: one app containing Weft Lab and Weft Editor.
+- Strategy: preserve useful mc-engine foundations, selectively adapt Weft components, replace voxel/game-specific limitations.
+
+This supersedes the earlier Minecraft-Java-26.3-first objective and the previous decision to defer modding until vanilla parity. Earlier Minecraft parity, asset, world and collision work remains historical/reusable test material, but is no longer the engine's sole completion gate.
+
+Current audit findings:
+- Weft is a promising voxel engine and modding reference, not a universal engine. Its base game is a public-SDK mod, but its engine still contains voxel-specific world, client, server, rendering and physics systems.
+- Weft offers a backend-neutral low-level renderer, Vulkan/wgpu backends, native Rust mod ABI/SDK and Android APK packaging.
+- Weft's voxel chunk world, block collision and top-down camera are not general-purpose 2D/3D systems.
+- mc-engine already has winit Android NativeActivity bootstrap, wgpu/Vulkan presentation, asset/resource foundations, geometry tests and Android ARM64 compile CI.
+- The current Android workflow builds/uploads libmc_engine.so; it does not yet produce an installable APK. Physical Android validation is not evidenced.
+- The current renderer is a software menu canvas uploaded through wgpu, not a general 2D/3D scene renderer.
+- Root package license metadata (UNLICENSED) conflicts with workspace metadata (LGPL-3.0-or-later). Resolve before reuse/distribution.
+- Existing horizon-* crates require renewed provenance/license audit.
+
+No Weft source has been copied. See WEFT_AUDIT.md, ARCHITECTURE.md, ROADMAP.md and DECISIONS.md for the accepted direction and next gates.
