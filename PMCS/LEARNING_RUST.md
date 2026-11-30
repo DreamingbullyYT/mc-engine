@@ -33,4 +33,24 @@ The user is a complete beginner in conventional programming and has experience w
 
 ## Progress tracking
 
-Record completed topics and exercises here. Do not mark a topic complete based only on reading; the user should demonstrate it in a small exercise.
+### Demonstrated in conversation
+
+- Variables with `let` and mutable variables with `mut`.
+- Basic numeric types: `i32`, `u32`, `f32`; choosing floating point for coordinates.
+- Function declarations and calls (`fn`).
+- Function parameters and passing values to functions.
+- Return types (`-> T`) and implicit return of the final expression without a semicolon.
+- The difference between an expression and a statement ending in `;`.
+- `if`, `else if`, `else`, comparison operators `>` and `==`.
+- `bool` values and a function returning `true` / `false`.
+
+These are demonstrated concepts, not yet verified by the user writing and compiling a standalone program.
+
+### Next concepts
+
+- Boolean operators `&&`, `||`, `!` (currently being introduced).
+- `match`, loops, and `Vec`.
+- Writing and running a tiny Rust program on Android.
+- Adding a small unit test.
+
+Do not mark setup or compilation exercises complete until the user actually runs them.
