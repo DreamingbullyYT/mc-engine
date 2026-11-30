@@ -1,29 +1,34 @@
-# mc-engine
+# Weft Engine
 
-A Minecraft Java Edition-compatible engine built from scratch.
+Android-first, general-purpose game engine in Rust, developed in this repository (mc-engine).
 
-## Current goal
+The project is pivoting from a Minecraft-Java-first prototype to a hybrid engine architecture: preserve the useful foundations already in this repository, selectively adapt proven ideas from Weft, and replace voxel/game-specific constraints where they prevent general-purpose 2D and 3D games.
 
-First, achieve a playable vanilla experience. The modding API is intentionally postponed until the vanilla engine is working and validated.
+## Product direction
 
-## Principles
+- One Android application with two modes: **Weft Lab** for interactive engine tests and diagnostics, and **Weft Editor** for creating and editing projects.
+- A general-purpose core for lifecycle, resources, scheduling, input, diagnostics and rendering.
+- Separate 2D and 3D rendering paths on shared GPU infrastructure.
+- A scene/composition model suitable for a visual editor.
+- Independent 2D, 3D and voxel physics/world modules.
+- Extensible Rust modding API, local mod build workflow, and a sandboxed option for untrusted extensions.
+- Android ARM64 is the primary runtime target; desktop builds remain useful for CI and development.
+- Performance claims against Godot must be backed by reproducible, same-device benchmarks.
 
-- Reimplement behavior independently; use other implementations only as references when needed.
-- Keep implementations minimal without sacrificing behavior, correctness, testability, or future API hooks.
-- Prioritize vanilla parity over adding custom gameplay.
-- Keep platform-specific code separated from engine core.
-- Android is a target platform, not the primary development environment.
-- Maintain PMCS project memory and decisions as the project evolves.
-- Test continuously and keep CI reproducible.
+A Minecraft-like voxel game may remain a sample or validation workload, but vanilla Minecraft parity is no longer the engine's primary completion gate.
 
-## Run the desktop prototype
+## Current status
 
-Requirements: Rust stable, a working Vulkan driver/loader, and a desktop windowing environment.
+Early prototype and architecture pivot. The repository currently has a Rust/wgpu Vulkan bootstrap, a software-rendered menu canvas, resource/asset foundations, and generic geometry/collision prototypes. CI has previously compile-checked Android ARM64, but this is **not yet an installable, device-validated editor/lab APK**. See PMCS/PROJECT_STATE.md, PMCS/ARCHITECTURE.md, PMCS/WEFT_AUDIT.md and PMCS/ROADMAP.md.
 
-```sh
-cargo run
-```
+## Reuse policy
 
-The Linux desktop prototype boots into an interactive, original Minecraft-inspired title menu rendered through Vulkan. CI also publishes a short-lived `mc-engine-linux-debug` artifact from successful builds so it can be downloaded without setting up Rust. Controls: mouse hover/click, Up/Down to select, Enter to activate, Escape to go back, and Quit Game to exit. The UI includes Options toggles and placeholder Video Settings, multiplayer, world-selection, and Realms screens. This is UI scaffolding only: it is not Minecraft's original menu/assets, and game/world/network actions are not implemented.
+Weft is an architectural and component reference, not a whole-engine dependency. Its source is MPL-2.0; this repository's root package currently declares UNLICENSED while the workspace declares LGPL-3.0-or-later. Resolve that inconsistency and record exact file-level provenance and obligations before importing or distributing adapted Weft code. No Weft source has been integrated by this architecture/audit update.
 
-\n## Asset/resource foundation\n\n`AssetManager` reads namespaced resources from ordered filesystem roots using IDs such as `minecraft:textures/block/stone.png`. It validates resource IDs, prioritizes the most recently added root for overlays, and canonicalizes paths to prevent traversal or symlink escape. `VersionAssets` parses the asset-index descriptor from version metadata; `AssetIndex::parse_verified` checks the index JSON SHA-1; `read_indexed` reads objects from `assets/objects/<prefix>/<sha1>` and verifies declared size and object SHA-1. `ImageData::decode_png` converts PNG variants into RGBA bytes for GPU upload (not yet wired to the renderer). It is not yet connected to official version metadata downloads or the renderer.\n\nSee [PMCS](PMCS/PROJECT_STATE.md) and [Roadmap](PMCS/ROADMAP.md).
+## Build
+
+Current desktop prototype:
+
+    cargo run
+
+See PMCS for verified capabilities, test evidence, constraints and next steps.
