@@ -45,11 +45,12 @@ jobs:
 
       - name: Validate workspace metadata
         working-directory: engine
-        run: |
-          cargo metadata --format-version 1 > /tmp/weft-metadata.json
-          echo "Cargo.lock changes required by current manifests:"
-          git diff -- Cargo.lock || true
+        run: cargo metadata --locked --format-version 1 > /tmp/weft-metadata.json
 
       - name: Check all workspace targets
         working-directory: engine
-        run: cargo check --workspace --all-targets
+        run: cargo check --workspace --all-targets --locked
+
+      - name: Test backend-neutral renderer helpers
+        working-directory: engine
+        run: cargo test -p weft_render --lib --locked
