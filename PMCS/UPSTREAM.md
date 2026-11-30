@@ -41,3 +41,7 @@ The upstream `crates/engine` crate is not fully generic: it includes voxel terra
 - Preserve original file-level licenses; do not relabel upstream MPL-covered files as LGPL.
 - Audit third-party dependencies and bundled assets separately.
 - Re-run upstream build/CI before architectural changes.
+
+## Import completeness follow-up (2026-12-01)
+
+The initial import manifest said the upstream font source data was included, but the first runner-backed build exposed that the default bitmap font descriptor and PNG atlas had been omitted. Both files have since been restored byte-for-byte from the pinned upstream commit listed above under `crates/engine/assets/fonts/`. The lockfile has also been regenerated for the narrowed workspace, removing lock entries belonging only to excluded app/mod packages.
