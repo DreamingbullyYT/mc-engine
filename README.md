@@ -18,7 +18,7 @@ The previous project is preserved in branch `archive/old-mc-engine-2026-11-30`.
 - License: MPL-2.0; see `engine/LICENSE`.
 - Imported directly as normal repository files under `engine/`.
 
-The imported workspace contains the engine crate, Android entry crate, ABI, SDK, noise/render crates and Vulkan/wgpu backends. Only source/manifests and shader/font source data were imported; game-specific base-mod content and its assets were excluded.
+The imported workspace contains the engine crate, Android entry crate, ABI, SDK, noise/render crates and Vulkan/wgpu backends. The selected upstream workspace also includes its engine-owned assets (fonts, textures, language data, sounds and animations). The base game mod, test mods, examples and standalone desktop app remain excluded.
 
 ## Important limitation
 
