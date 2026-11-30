@@ -1,0 +1,68 @@
+# Initial Engine Architecture Audit
+
+Updated: 2026-12-01
+
+## Scope and evidence
+
+This is a source-level audit of the imported Weft snapshot. It is not a build report. The findings below are based on the current files in `engine/` and should be refined after the pinned upstream workspace has a reproducible CI build.
+
+## Findings
+
+### 1. Backend-neutral rendering is the clearest reusable boundary
+
+Evidence:
+- `engine/crates/render/src/lib.rs` describes itself as a backend-neutral rendering interface.
+- Vulkan and wgpu are separate workspace backends.
+- The render crate exposes backend-facing handles and command abstractions without owning the game's world model.
+
+Assessment: retain this boundary and build general scene rendering above it. Do not assume every Android device supports every backend equally; capability selection and fallback still need validation.
+
+### 2. The current application loop is game-specific
+
+Evidence:
+- `engine/crates/engine/src/app.rs` directly wires together `Client`, `Server`, `WorldMeta`, game screens, HUD, mods and game settings.
+- The public `run` API and options are shaped around starting/joining a game world.
+
+Assessment: this is not yet a neutral engine application shell. Avoid turning this file into the universal editor/lab application. A future general project/runtime entry point should be introduced at a separate boundary, after the baseline builds.
+
+### 3. World storage and rendering assume voxels
+
+Evidence:
+- `engine/crates/engine/src/world/cube.rs` stores a fixed 16×16×16 block cube with a palette.
+- `engine/crates/engine/src/world/mod.rs` exposes block/cube helpers and game concepts such as poses and game modes.
+- `engine/crates/engine/src/gpu_layout.rs` includes packed block-face, terrain and distant-terrain GPU layouts.
+- `engine/crates/engine/src/client/world_render.rs` and `client/terrain*.rs` are part of the voxel-oriented client renderer.
+
+Assessment: keep these systems as a voxel feature/module. Do not force general 2D/3D scenes into the 16³ cube model.
+
+### 4. Physics is currently coupled to block gameplay
+
+Evidence:
+- `engine/crates/engine/src/physics.rs` documents AABB movement against block collision boxes, solid bodies, riding bodies and voxel raycasts.
+- It imports game `Content` and world placement `CellLayout` / `Part`.
+
+Assessment: some math and collision primitives may be reusable, but the current physics entry points are not a clean general physics API. Introduce a separate interface only after identifying the reusable lower-level primitives and writing parity tests for existing gameplay.
+
+### 5. Content registries and ABI include game-domain concepts
+
+Evidence:
+- `components.rs` defines content kinds for blocks, items, entities, biomes and dimensions.
+- `registry.rs` is documented as gameplay registries and includes block/item/entity-related concepts.
+- `weft_abi` exposes `BlockPos`, block directions and other game-oriented data alongside general vector types.
+
+Assessment: preserve ABI compatibility for the imported game/mod ecosystem. A general scene/entity/component model should be added alongside it first, rather than redefining existing ABI structures in place.
+
+## Recommended sequence
+
+1. Reproduce the pinned upstream build on CI and record exact toolchain/platform requirements.
+2. Keep the existing voxel game path intact while adding tests around any reusable math or render behavior.
+3. Prove a tiny general-purpose scene rendered through `weft_render`, without depending on `world::Cube`, `Content`, block registries or the game client/server.
+4. Use that vertical slice to decide the smallest new core/scene API boundary.
+5. Only then split or feature-gate voxel-specific systems. Avoid a large speculative rewrite.
+
+## Explicit non-claims
+
+- No successful workspace build is established by this audit.
+- No Android APK or device test is established.
+- No performance comparison with Godot is established.
+- The source-level observations do not establish which individual modules can be extracted without further dependency analysis.
