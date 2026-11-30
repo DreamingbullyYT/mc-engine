@@ -133,3 +133,15 @@ Therefore the first confirmed build blocker is **lockfile drift**: the committed
 For diagnosis, the workflow was temporarily changed to run metadata and workspace checking without `--locked`, and to print the generated lockfile diff. Once the resulting lockfile change is captured and committed, restore `--locked` for both commands. This temporary diagnostic workflow is not the final reproducible-CI configuration.
 
 Run #12 (commit `ca29e6b63b83344c3c34e5982fc631d47fed477e`) is currently executing the metadata step successfully and has moved on to `cargo check --workspace --all-targets`. Its final result and lockfile diff have not yet been collected. M1 remains incomplete.
+
+## Lockfile and missing upstream font assets resolved (2026-12-01)
+
+Run #12 reached the actual workspace check after metadata validation. Cargo regenerated the lockfile without `--locked`; the diff removed only lock entries for excluded upstream game/app/mod packages (including `base`, `base_api`, `testkit`, `testmod`, and the excluded standalone `weft` app plus dependencies no longer reachable from the narrowed workspace). The regenerated lockfile is now committed as `engine/Cargo.lock` in commit `d96d152ad19fdefdfbe406b667945ca55a4770a8`.
+
+The same run then compiled most workspace dependencies and reached the local `weft_engine` crate, but failed because the import had omitted two upstream font assets referenced by `ui/render.rs`:
+- `engine/crates/engine/assets/fonts/default.font`
+- `engine/crates/engine/assets/fonts/default.png`
+
+Both exact files have now been restored from the pinned upstream commit `a263e71763d2de7fe2fc7d650b4e548ae212d164` (font descriptor blob `f57e151cb98a0afdb79f25a8cd28ccbaa2089875`; PNG blob `b971ced6f8ed776950e25c48517e723a9f6e0b0a`) in commit `5e6796ca2ed8172ecd21d91c742de08d4689cdfc`. No substitute font or generated asset was introduced.
+
+The workflow has been returned to reproducible locked mode: metadata and workspace checks both use `--locked`. It now also runs `cargo test -p weft_render --lib --locked` after the workspace check. The next push-triggered run is the validation of the corrected lockfile and restored assets. Until it passes, M1 remains incomplete.
