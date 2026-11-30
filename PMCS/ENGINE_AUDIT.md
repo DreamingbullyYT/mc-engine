@@ -104,3 +104,18 @@ Recommended first vertical slice (still not implemented): create the smallest in
 ## Toolchain sanity check (2026-12-01)
 
 The workspace manifest declares `rust-version = "1.95"` and the CI installs the `stable` channel. The current stable release is Rust 1.100.1 (2026-11-27), so the workflow's selected channel is newer than the declared minimum. This does not explain the observed job failure because no runner was allocated and no toolchain-install step ran. Once CI starts executing, record the exact `rustc --version` and `cargo --version` in the build log for reproducibility.
+
+## Backend-neutral render unit tests added (2026-12-01)
+
+Added CPU-only unit tests in `engine/crates/render/src/lib.rs` for:
+- `Slab`: removed slots are reused without losing other entries.
+- `CommandList::append`: push-constant byte offsets are rebased and the source list is drained.
+- `count_draws`: indirect-count records are compacted with the expected byte offsets, and scanning stops at `EndPass`.
+
+These tests do not create a GPU device or window, so they are suitable as a first low-risk validation layer for the renderer's backend-neutral helpers. They have been committed to `main`, but are **not yet verified by a completed test run**.
+
+## CI update (2026-12-01)
+
+The push-triggered workflow for run #9 (commit `55ed300f01625b507691b4007b2363dc47e4e92e`) has now successfully allocated a runner and started executing steps: job setup and checkout completed, and Linux native dependency installation was in progress when checked. This is the first observed run in this sequence to get past the previous pre-run runner-allocation failure. A follow-up run #10 for the corrected current `main` commit `c892a8b940431aed7126471e3c9b3c22db23ce76` was queued at the time of inspection.
+
+This is evidence that automatic push-triggered Actions can now start; it is **not yet evidence that Cargo metadata, compilation, or the new tests pass**. Keep M1 unchecked until the corrected commit's run completes successfully.
