@@ -63,17 +63,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Use runner Android SDK
+      - name: Locate runner Android SDK tools
         run: |
           SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMANAGER="$(find "$SDK/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
-          echo "$SDK/cmdline-tools/16.0/bin" >> "$GITHUB_PATH"
-          "$SDK/cmdline-tools/16.0/bin/sdkmanager" --version
+          echo "ANDROID_SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          "$SDKMANAGER" --version
 
       - name: Install Android NDK
         run: |
-          yes | "$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager" --licenses
-          "$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager" --install "ndk;27.2.12479018" "platforms;android-35"
+          yes | "$ANDROID_SDKMANAGER" --licenses
+          "$ANDROID_SDKMANAGER" --install "ndk;27.2.12479018" "platforms;android-35"
 
       - name: Install stable Rust with Android target
         uses: dtolnay/rust-toolchain@stable
