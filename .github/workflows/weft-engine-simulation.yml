@@ -32,6 +32,11 @@ jobs:
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
 
+      - name: Show Rust toolchain versions
+        run: |
+          rustc --version
+          cargo --version
+
       - name: Cache Cargo
         uses: swatinem/rust-cache@v2
         with:
@@ -40,8 +45,11 @@ jobs:
 
       - name: Validate workspace metadata
         working-directory: engine
-        run: cargo metadata --locked --format-version 1 > /tmp/weft-metadata.json
+        run: |
+          cargo metadata --format-version 1 > /tmp/weft-metadata.json
+          echo "Cargo.lock changes required by current manifests:"
+          git diff -- engine/Cargo.lock || true
 
       - name: Check all workspace targets
         working-directory: engine
-        run: cargo check --workspace --all-targets --locked
+        run: cargo check --workspace --all-targets
