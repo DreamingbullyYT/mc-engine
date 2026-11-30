@@ -33,3 +33,8 @@ Both use the same engine runtime and project format. Avoid two independent appli
 - Avoid requiring a desktop workflow for ordinary project testing.
 - Local Rust compilation on Android must be proven with a minimal experiment; cross-compiling on CI remains the fallback.
 - Native mods execute with host process privileges. Never describe them as sandboxed.
+
+
+## Current source audit
+
+See [ENGINE_AUDIT.md](ENGINE_AUDIT.md) for the initial source-level audit of the imported Weft code, evidence paths, and recommended extraction sequence. The audit is not a build report; baseline CI evidence is still required before broad refactoring.
