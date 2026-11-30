@@ -10,7 +10,7 @@ Work in small verified increments. Keep the active branch on `main` and commit f
 - [ ] Verify license notices and dependency licenses.
 
 ## M1 — Upstream baseline
-- [ ] Bring the pinned Weft source into this repository.
+- [x] Bring the pinned Weft source into this repository as a direct source snapshot under `engine/`.
 - [ ] Reproduce upstream build on CI before changing behavior.
 - [ ] Record known upstream limitations and platform build matrix.
 
