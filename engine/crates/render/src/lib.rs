@@ -476,3 +476,82 @@ pub trait Backend: Send {
     }
     fn wait_idle(&mut self);
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn slab_reuses_removed_slots() {
+        let mut slab = Slab::default();
+        let first = slab.insert("first");
+        let second = slab.insert("second);
+
+        assert_eq!(slab.remove(first), Some("first"));
+        let replacement = slab.insert("replacement");
+
+        assert_eq!(replacement, first);
+        assert_eq!(slab.get(replacement), &"replacement");
+        assert_eq!(slab.get(second), &"second");
+    }
+
+    #[test]
+    fn command_list_append_rebases_push_constant_offsets() {
+        let mut destination = CommandList::default();
+        destination.push_constants(&11_u32);
+
+        let mut source = CommandList::default();
+        source.push_constants(&22_u32);
+        source.draw(3, 1);
+
+        destination.append(&mut source);
+
+        assert_eq!(destination.data.len(), 8);
+        assert_eq!(&destination.data[0..4], bytemuck::bytes_of(&11_u32));
+        assert_eq!(&destination.data[4..8], bytemuck::bytes_of(&22_u32));
+        assert!(matches!(
+            destination.cmds[1],
+            Cmd::PushConstants { start: 4, len: 4 }
+        ));
+        assert!(matches!(destination.cmds[2], Cmd::Draw { vertices: 3, instances: 1, .. }));
+        assert!(source.cmds.is_empty());
+        assert!(source.data.is_empty());
+    }
+
+    #[test]
+    fn count_draws_stops_at_the_end_of_a_pass() {
+        let commands = [
+            Cmd::DrawIndexedIndirectCount {
+                buffer: BufferId(1),
+                offset: 0,
+                count_buffer: BufferId(2),
+                count_offset: 0,
+                max: 2,
+            },
+            Cmd::DrawIndirectCount {
+                buffer: BufferId(3),
+                offset: 0,
+                count_buffer: BufferId(4),
+                count_offset: 0,
+                max: 3,
+            },
+            Cmd::EndPass,
+            Cmd::DrawIndirectCount {
+                buffer: BufferId(5),
+                offset: 0,
+                count_buffer: BufferId(6),
+                count_offset: 0,
+                max: 99,
+            },
+        ];
+
+        let (draws, total_bytes) = count_draws(&commands);
+
+        assert_eq!(draws.len(), 2);
+        assert_eq!(draws[0].at, 0);
+        assert_eq!(draws[0].args, [0, 0, 2, 0, 5]);
+        assert_eq!(draws[1].at, 40);
+        assert_eq!(draws[1].args, [0, 0, 3, 10, 4]);
+        assert_eq!(total_bytes, 88);
+    }
+}
