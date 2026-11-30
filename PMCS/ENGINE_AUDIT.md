@@ -155,7 +155,7 @@ Run #15 (`713fbcdb671d20bb68d9fd5d0c9bd26de527ea6b`) completed successfully on G
 
 This confirms the selected Linux workspace baseline and the three backend-neutral renderer tests compile and pass. It does not confirm Android or other host-platform builds, APK packaging, runtime rendering, or device behavior.
 
-A pinned-source comparison found 433/433 selected upstream workspace files present and 228/228 engine asset files present after restoring the omitted resources. The full-assets commit is `3144879d7f9504a558992a7d7ed076511f8ac742`; run #16 for that exact commit was still in progress at the time of this update.
+A pinned-source comparison found 433/433 selected upstream workspace files present and 228/228 engine asset files present after restoring the omitted resources. The full-assets commit is `3144879d7f9504a558992a7d7ed076511f8ac742`; run #16 for that exact commit also completed successfully; locked metadata, full workspace check and renderer tests passed.
 
 ### Platform matrix
 
