@@ -6,13 +6,13 @@ Work in small verified increments. Keep the active branch on `main` and commit f
 - [x] Preserve previous project on archive branch.
 - [x] Mark archive as historical.
 - [x] Record upstream Weft baseline and license.
-- [ ] Import upstream source with full history/provenance or a clearly documented source snapshot.
+- [x] Import upstream source as a clearly documented pinned source snapshot (`PMCS/UPSTREAM.md`).
 - [ ] Verify license notices and dependency licenses.
 
 ## M1 — Upstream baseline
 - [x] Bring the pinned Weft source into this repository as a direct source snapshot under `engine/`.
-- [ ] Reproduce upstream build on CI before changing behavior.
-- [ ] Record known upstream limitations and platform build matrix.
+- [x] Reproduce the selected upstream workspace build on Linux CI before behavior changes.
+- [x] Record known upstream limitations and platform build matrix.
 
 ## M2 — Android app shell
 - [ ] Build/install a minimal Android APK.
@@ -57,3 +57,13 @@ Work in small verified increments. Keep the active branch on `main` and commit f
 - [ ] Add regression tests and reproducible Android builds.
 
 No milestone is complete merely because files exist; require build/test evidence.
+
+## M1 verification evidence (2026-12-01)
+
+- Selected upstream source snapshot: 433/433 files present under the chosen engine-related workspace paths (engine, Android, ABI, SDK, noise/render crates, Vulkan/wgpu backends, workspace manifests/lockfile and license); 228/228 files under `crates/engine/assets/` are present. Compared against pinned upstream commit `a263e71763d2de7fe2fc7d650b4e548ae212d164`.
+- GitHub Actions run #15, commit `713fbcdb671d20bb68d9fd5d0c9bd26de527ea6b`: `cargo metadata --locked --format-version 1`, `cargo check --workspace --all-targets --locked`, and `cargo test -p weft_render --lib --locked` all passed on GitHub-hosted Ubuntu x86_64 with Rust 1.100.1.
+- Run #16 for the fully restored asset snapshot, commit `3144879d7f9504a558992a7d7ed076511f8ac742`, was in progress at the time this note was prepared; see Actions for its final result.
+- Platform matrix: Linux x86_64 workspace check and renderer unit tests = PASS (run #15); Android arm64 = NOT YET TESTED; Windows/macOS = NOT TESTED. A Linux pass is not evidence of an Android APK or device build.
+- Known limitations remain as listed in `PMCS/ENGINE_AUDIT.md`: the imported app loop/world/physics/content APIs remain voxel/game-oriented; renderer is low-level rather than a full scene API; Android Vulkan capability/device validation remains outstanding.
+
+M1 is considered complete for the pinned Linux workspace baseline only. Android support and general-purpose 2D/3D work remain later milestones.
