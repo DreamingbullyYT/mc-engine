@@ -66,3 +66,10 @@ Assessment: preserve ABI compatibility for the imported game/mod ecosystem. A ge
 - No Android APK or device test is established.
 - No performance comparison with Godot is established.
 - The source-level observations do not establish which individual modules can be extracted without further dependency analysis.
+
+
+## CI attempt observed on 2026-12-01
+
+The `Weft engine simulation` workflow was triggered by pushes to `main`. Run #6 (head commit `7ec9cc445a05a808009aa7f9f8c15c24d696f91c`) completed with conclusion `failure` in roughly two seconds. Its only job, `Linux workspace check`, had no executed steps and no assigned runner (`runner_id: 0`); the job-step endpoint returned an empty list and the log download was unavailable. Earlier runs #1 and #3–#5 show the same fast failure pattern; run #2 was cancelled by concurrency.
+
+This does **not** establish a Rust compilation failure: Cargo was not shown to have started. The exact GitHub-hosted runner/setup failure reason is not exposed by the available run/job data. Keep M1 build reproduction unchecked until a run executes the Cargo steps and produces a real result. The workflow path filter now excludes PMCS-only documentation commits so documentation edits do not repeatedly trigger a build attempt.
