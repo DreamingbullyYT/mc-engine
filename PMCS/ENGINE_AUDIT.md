@@ -73,3 +73,6 @@ Assessment: preserve ABI compatibility for the imported game/mod ecosystem. A ge
 The `Weft engine simulation` workflow was triggered by pushes to `main`. Run #6 (head commit `7ec9cc445a05a808009aa7f9f8c15c24d696f91c`) completed with conclusion `failure` in roughly two seconds. Its only job, `Linux workspace check`, had no executed steps and no assigned runner (`runner_id: 0`); the job-step endpoint returned an empty list and the log download was unavailable. Earlier runs #1 and #3–#5 show the same fast failure pattern; run #2 was cancelled by concurrency.
 
 This does **not** establish a Rust compilation failure: Cargo was not shown to have started. The exact GitHub-hosted runner/setup failure reason is not exposed by the available run/job data. Keep M1 build reproduction unchecked until a run executes the Cargo steps and produces a real result. The workflow path filter now excludes PMCS-only documentation commits so documentation edits do not repeatedly trigger a build attempt.
+
+
+A follow-up run (#7, head commit `6eb21759b773902cb5f405cd036519da56fefeb7`) was triggered by the workflow-only change and also failed before any steps were exposed. Its job response had `steps: null` and `logs_url: null`. This confirms the problem is not caused only by PMCS path-triggered runs; the runner/setup issue remains unresolved.
