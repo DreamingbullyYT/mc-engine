@@ -1,0 +1,9 @@
+[package]
+name = "weft_sdk"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+weft_abi.workspace = true
+weft_noise.workspace = true

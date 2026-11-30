@@ -1,27 +1,37 @@
 # Weft Engine — Android-first fork and evolution
 
-This repository is the active development line for an Android-first, general-purpose Rust game engine built by adapting the upstream [Weft](https://github.com/Weft-Rust/Weft) engine.
+This repository is the active development line for an Android-first, general-purpose Rust game engine built by adapting upstream [Weft](https://github.com/Weft-Rust/Weft).
 
-We are starting from upstream Weft rather than continuing the previous Minecraft-specific prototype. The previous project is preserved in the branch `archive/old-mc-engine-2026-11-30`.
+The previous project is preserved in branch `archive/old-mc-engine-2026-11-30`.
+
+## Repository layout
+
+- `engine/`: directly imported upstream engine workspace and selected engine crates.
+- `PMCS/`: project architecture, decisions, roadmap and learning plan.
+- No Git submodule is used.
+- The upstream base game (`mods/base`), test mods, examples and standalone game app are intentionally not imported.
+
+## Engine source baseline
+
+- Upstream: https://github.com/Weft-Rust/Weft
+- Pinned source commit: `a263e71763d2de7fe2fc7d650b4e548ae212d164`
+- License: MPL-2.0; see `engine/LICENSE`.
+- Imported directly as normal repository files under `engine/`.
+
+The imported workspace contains the engine crate, Android entry crate, ABI, SDK, noise/render crates and Vulkan/wgpu backends. Only source/manifests and shader/font source data were imported; game-specific base-mod content and its assets were excluded.
+
+## Important limitation
+
+Upstream Weft's `weft_engine` crate itself still contains voxel-game-oriented systems (world, terrain, block registry, client/server gameplay, etc.). Excluding `mods/base` does not magically make that crate a finished universal engine. The next work is to audit dependencies, build the imported baseline, then isolate voxel-specific systems behind optional modules while adding general 2D/3D scene APIs.
 
 ## Direction
 
-- Android is the primary development and testing platform.
-- One Android application will contain **Weft Lab** (runtime/build/test tools) and **Weft Editor** (project and scene editing).
-- Keep useful upstream systems; refactor game-specific assumptions behind optional modules.
-- Evolve toward general-purpose 2D and 3D projects, with a scene/component model, renderers, physics, assets, and modding.
-- Preserve frequent, small commits and keep project decisions in `PMCS/`.
-- Learn Rust alongside development: beginner-friendly explanations, small tasks, and gradually increasing ownership of implementation.
+- Android-first.
+- One app combines **Weft Lab** and **Weft Editor**.
+- Hybrid strategy: preserve useful upstream systems and selectively refactor game-specific assumptions.
+- General-purpose 2D and 3D target.
+- Modding is a core capability; native Rust mods are trusted code unless sandboxed.
+- Prove local Rust compilation on Android with a small experiment; do not assume it works.
+- Learn Rust alongside development through small practical exercises.
 
-## Upstream baseline
-
-- Repository: https://github.com/Weft-Rust/Weft
-- Branch: `master`
-- Pinned starting commit: `a263e71763d2de7fe2fc7d650b4e548ae212d164`
-- Upstream license: MPL-2.0. See `LICENSE` and preserve upstream notices in reused/modified files.
-
-## Current status
-
-The previous `mc-engine` working tree has been reset after being preserved on the archive branch. The upstream code import and Android adaptation are the next implementation steps; this repository must not be considered buildable until those steps and CI validation are complete.
-
-See [PMCS/PROJECT_STATE.md](PMCS/PROJECT_STATE.md), [PMCS/ARCHITECTURE.md](PMCS/ARCHITECTURE.md), [PMCS/ROADMAP.md](PMCS/ROADMAP.md), and [PMCS/LEARNING_RUST.md](PMCS/LEARNING_RUST.md).
+See `PMCS/` for the authoritative project plan.

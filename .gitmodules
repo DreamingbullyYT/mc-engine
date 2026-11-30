@@ -1,3 +1,0 @@
-[submodule "upstream/weft"]
-	path = upstream/weft
-	url = https://github.com/Weft-Rust/Weft.git

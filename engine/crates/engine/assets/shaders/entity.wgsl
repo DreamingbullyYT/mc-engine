@@ -1,0 +1,201 @@
+
+
+struct VOut {
+    @builtin(position) clip: vec4<f32>,
+    @location(0) uv: vec2<f32>,
+    @location(1) color: vec4<f32>,
+    @location(3) @interpolate(flat) layer: u32,
+    @location(4) @interpolate(flat) mode: u32,
+    @location(5) dist: f32,
+    @location(6) @interpolate(flat) glow: u32,
+    // Unlit, unshaded color (linear) glowing texels take.
+    @location(7) @interpolate(flat) tint: vec3<f32>,
+}
+
+@vertex
+fn vs(@builtin(vertex_index) vi: u32) -> VOut {
+    return box_vertex(boxes[vi / 36u], vi % 36u, false);
+}
+
+fn item_box(vi: u32, ii: u32) -> Box {
+    let inst = boxes[ii];
+    var b = item_boxes[inst.ids.z + vi / 36u];
+    let r0 = b.rows[0];
+    let r1 = b.rows[1];
+    let r2 = b.rows[2];
+    b.rows[0] = inst.rows[0].x * r0 + inst.rows[0].y * r1 + inst.rows[0].z * r2 + vec4(0.0, 0.0, 0.0, inst.rows[0].w);
+    b.rows[1] = inst.rows[1].x * r0 + inst.rows[1].y * r1 + inst.rows[1].z * r2 + vec4(0.0, 0.0, 0.0, inst.rows[1].w);
+    b.rows[2] = inst.rows[2].x * r0 + inst.rows[2].y * r1 + inst.rows[2].z * r2 + vec4(0.0, 0.0, 0.0, inst.rows[2].w);
+    b.color.a = inst.color.a;
+    b.ids2.y = inst.ids2.y;
+    return b;
+}
+
+@vertex
+fn vs_item(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32) -> VOut {
+    return box_vertex(item_box(vi, ii), vi % 36u, false);
+}
+
+// `v`: the vertex within the box, 6 per face.
+fn box_vertex(b: Box, v: u32, shadow: bool) -> VOut {
+    if b.ids.y == BOX_MODE_GIZMO_TRIANGLE {
+        let world = b.rows[min(v, 2u)].xyz;
+        return VOut(scene.view_proj * vec4(world, 1.0), vec2(0.0),
+            vec4(b.color.rgb, 1.0), b.ids.z, BOX_MODE_FILLED, 0.0, 0xffffffffu, b.color.rgb);
+    }
+    let face = v / 6u;
+    let c = TRI[v % 6u];
+    var p = CORNERS[face * 4u + c];
+    let sign_text = b.ids.y == BOX_MODE_SIGN_GLYPH || b.ids.y == BOX_MODE_SIGN_IMAGE;
+    // One face of a block's box, as the world mesher makes it: the rows place a unit square.
+    if b.ids.y == BOX_MODE_QUAD || sign_text {
+        p = vec3(UVS[c].x, 1.0 - UVS[c].y, 0.0);
+    }
+    let local = vec4(p, 1.0);
+    let world = vec3(dot(b.rows[0], local), dot(b.rows[1], local), dot(b.rows[2], local));
+    var out: VOut;
+    out.clip = select(scene.view_proj * vec4(world, 1.0), scene.sun_view * vec4(world, 1.0), shadow);
+    out.dist = length(world);
+    let uv = UVS[c];
+    out.mode = b.ids.y;
+    out.glow = 0xffffffffu;
+    if b.ids.y == BOX_MODE_TEXEL {
+        // One texel for the whole box (pixels of held item sprites); `ids.w` = faces to skip.
+        if (b.ids.w & (1u << face)) != 0u {
+            out.clip = vec4(0.0, 0.0, 0.0, 1.0);
+        }
+        out.layer = b.ids.z;
+        if out.layer < arrayLength(&glow_map) {
+            out.glow = glow_map[out.layer];
+        }
+        out.uv = b.uvo.xy;
+    } else if b.ids.y == BOX_MODE_FILLED {
+        // Filled gizmo box: its alpha rides along as bits.
+        out.layer = b.ids.z;
+        out.uv = uv;
+    } else if b.ids.y == BOX_MODE_FACES || b.ids.y == BOX_MODE_FLAMES {
+        var packed = b.ids.z;
+        if face >= 2u && face < 4u {
+            packed = b.ids.w;
+        } else if face >= 4u {
+            packed = b.ids2.x;
+        }
+        out.layer = (packed >> ((face & 1u) * 16u)) & 65535u;
+        if out.layer < arrayLength(&glow_map) {
+            out.glow = glow_map[out.layer];
+        }
+        out.uv = uv;
+    } else if b.ids.y == BOX_MODE_QUAD || sign_text {
+        // A box is 6 faces to draw; this is one.
+        if face != 0u {
+            out.clip = vec4(0.0, 0.0, 0.0, 1.0);
+        }
+        out.layer = b.ids.z;
+        if !sign_text {
+            out.mode = BOX_MODE_FACES;
+            if out.layer < arrayLength(&glow_map) {
+                out.glow = glow_map[out.layer];
+            }
+        }
+        out.uv = mix(b.uvo.xy, b.uvo.zw, UVS[c]);
+    }
+    let hurt = b.color.a;
+    var tint = b.color.rgb;
+    if (b.ids.y == BOX_MODE_FACES && ((b.ids2.z >> face) & 1u) != 0u) || (b.ids.y == BOX_MODE_QUAD && b.ids2.z != 0u) {
+        tint *= vec3(f32((b.ids2.w >> 16u) & 255u), f32((b.ids2.w >> 8u) & 255u), f32(b.ids2.w & 255u)) / 255.0;
+    }
+    out.tint = pow(tint, vec3(2.2));
+    var lit = vec3(1.0);
+    if b.ids.y != BOX_MODE_SOLID && b.ids.y != BOX_MODE_FILLED && b.ids2.y != 0xffffffffu {
+        let light = unpack_light(b.ids2.y);
+        lit = lightmap(light, scene.params.z, scene.light.x, scene.light.y, scene.light.w, scene.environment.x);
+        lit = min(vec3(1.0), lit + lightning_ground(scene, world, light.x));
+    }
+    // Gamma-space shading applied in linear space, as in the world shader.
+    let shade = select(SHADE[face], b.dims.x, b.ids.y == BOX_MODE_QUAD || sign_text);
+    out.color = vec4(pow(tint * lit * shade * mix(vec3(1.0), vec3(1.0, 0.4, 0.4), hurt), vec3(2.2)), 1.0);
+    return out;
+}
+
+// The held item: depth squeezed into the near half (reverse Z), in front of the world (nothing the
+// player collides with comes closer than ~0.2 blocks, depth 0.3) but still sorted within itself.
+@vertex
+fn vs_hand_item(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32) -> VOut {
+    var out = box_vertex(item_box(vi, ii), vi % 36u, false);
+    out.clip.z = (0.5 + 0.5 * out.clip.z / out.clip.w) * out.clip.w;
+    return out;
+}
+
+struct SunItemOut {
+    @builtin(position) clip: vec4<f32>,
+    @location(0) uv: vec2<f32>,
+    @location(1) @interpolate(flat) layer: u32,
+}
+
+@vertex
+fn vs_sun_item(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32) -> SunItemOut {
+    if boxes[ii].ids.w != 0u {
+        return SunItemOut(vec4(0.0, 0.0, 0.0, 1.0), vec2(0.0), 0u);
+    }
+    let b = box_vertex(item_box(vi, ii), vi % 36u, true);
+    return SunItemOut(b.clip, b.uv, b.layer);
+}
+
+@fragment
+fn fs_sun_item(in: SunItemOut) {
+    if textureSampleLevel(textures[in.layer], nearest_clamp, in.uv, 0.0).a < 0.5 {
+        discard;
+    }
+}
+
+fn fog(in: VOut, rgb: vec3<f32>) -> vec3<f32> {
+    let f = fog_amount(in.dist, scene.params.x, scene.params.y);
+    return mix(rgb, scene.fog_color.rgb, f);
+}
+
+@fragment
+fn fs(in: VOut) -> @location(0) vec4<f32> {
+    var albedo = vec4(1.0);
+    if in.mode == BOX_MODE_FACES || in.mode == BOX_MODE_FLAMES {
+        albedo = textureSample(textures[in.layer], nearest_mipped, in.uv);
+    } else if in.mode == BOX_MODE_TEXEL {
+        albedo = textureSampleLevel(textures[in.layer], nearest_mipped, in.uv, 0.0);
+    } else if in.mode == BOX_MODE_SIGN_GLYPH {
+        let ink = textureSampleLevel(textures[in.layer], nearest_clamp, in.uv, 0.0).r;
+        albedo = vec4(1.0, 1.0, 1.0, ink);
+    } else if in.mode == BOX_MODE_SIGN_IMAGE {
+        albedo = textureSampleLevel(textures[in.layer], nearest_clamp, in.uv, 0.0);
+    }
+    if in.mode == BOX_MODE_FLAMES {
+        // Flames give their own light.
+        if albedo.a < 0.5 {
+            discard;
+        }
+        return vec4(albedo.rgb, 1.0);
+    }
+    if albedo.a < 0.5 {
+        discard;
+    }
+    var light = in.color.rgb;
+    if (in.mode == BOX_MODE_FACES || in.mode == BOX_MODE_TEXEL) && in.glow != 0xffffffffu {
+        let e = textureSampleLevel(textures[in.glow], nearest_clamp, in.uv, 0.0).r;
+        light = max(light, in.tint * pow(e, 2.2));
+    }
+    return vec4(fog(in, albedo.rgb * light), 1.0);
+}
+
+@fragment
+fn fs_overlay(in: VOut) -> @location(0) vec4<f32> {
+    // Block faces mode: the breaking cracks, lit like the block.
+    if in.mode == BOX_MODE_FACES {
+        let t = textureSample(textures[in.layer], nearest_mipped, in.uv);
+        if t.a < 0.1 {
+            discard;
+        }
+        return vec4(t.rgb * in.color.rgb, t.a);
+    }
+    if in.mode == BOX_MODE_FILLED {
+        return vec4(in.color.rgb, bitcast<f32>(in.layer));
+    }
+    return vec4(in.color.rgb, 1.0);
+}
