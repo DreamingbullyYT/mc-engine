@@ -43,3 +43,11 @@ Weft Engine: Android-first evolution of upstream Weft toward a general-purpose 2
 3. Do not copy code from Horizon; Horizon is out of scope.
 4. Do not claim build/test success without running it and recording evidence.
 5. Keep PMCS updated with decisions, architecture changes, blockers, and test results.
+
+## Latest verified baseline (2026-12-01)
+
+- Selected pinned upstream import compared against `a263e71763d2de7fe2fc7d650b4e548ae212d164`: 433/433 selected workspace files and 228/228 engine asset files present.
+- Linux x86_64 CI run #15 passed locked Cargo metadata, full workspace/all-target check, and `weft_render` library unit tests using Rust 1.100.1.
+- Current full-assets commit: `3144879d7f9504a558992a7d7ed076511f8ac742`; its CI run #16 was still running when recorded.
+- Linux baseline is verified. Android arm64 build/device test is still unverified; no APK success is claimed.
+- See `PMCS/ROADMAP.md` and `PMCS/ENGINE_AUDIT.md` for evidence and limitations.
