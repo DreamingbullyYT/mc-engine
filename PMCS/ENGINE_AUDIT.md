@@ -82,3 +82,21 @@ A follow-up run (#7, head commit `6eb21759b773902cb5f405cd036519da56fefeb7`) was
 The failed Linux workspace job from run #7 was re-run as attempt 2. GitHub accepted the retry, but the new job (ID `142252453484`) again completed with `failure` and exposed no steps or log URL. This reproduces the same pre-run failure on a retry; it still does not identify whether the cause is billing/quota, repository/account Actions policy, or GitHub runner provisioning. No Cargo command is shown to have executed.
 
 The GitHub connector available during this audit does not expose the repository Actions settings or the check-run annotation needed to read the backend rejection reason. Do not change Rust source or keep editing runner labels based on this evidence. Next diagnostic should be performed in GitHub's UI: inspect the failed run's top-level annotations, then check account Billing/Usage for Actions minutes and spending limits, and Settings → Actions → General to confirm hosted runners are allowed. If those are clean and the annotation gives no reason, send GitHub Support the run URL and job ID above.
+
+## Rendering boundary — deeper inspection (2026-12-01)
+
+The `weft_render` crate is a useful low-level boundary, but it is not yet a general-purpose scene API.
+
+Evidence from `engine/crates/render/src/lib.rs`:
+- `Backend` abstracts buffer/texture/pipeline creation, frame begin/end, resize/surface lifecycle, capture and optional GPU timings.
+- `CommandList` stores backend-neutral `Cmd` values and push-constant bytes. Commands include render passes, pipeline binding, buffer binding, direct/indirect draws, compute dispatch, barriers and depth readback.
+- `Target::Texture` and `TextureDesc::render_target` provide the basis for off-screen rendering; `Backend::request_capture` / `take_capture` provide a debug/readback path.
+- Both Vulkan and wgpu implement this interface in separate backend crates.
+
+Limitations to preserve in the design:
+- The API is deliberately low-level: it has no scene graph, camera abstraction, mesh/material asset model, sprite batching, 2D layout, or general entity/component model.
+- It still expects a window/display handle when constructing a backend; a future headless/off-screen backend or test harness may be needed for automated scene tests.
+- The shared WGSL prelude declares a bindless texture array of 65,536 entries. Device limits, descriptor-indexing support and fallback behavior must be validated on Android devices rather than assumed.
+- `weft_render` currently depends on `weft_noise`; check whether that dependency is truly renderer-generic before extracting/restructuring crates.
+
+Recommended first vertical slice (still not implemented): create the smallest independent scene/draw example that uses `weft_render` directly, creates one pipeline and a simple buffer/texture, and draws a triangle or quad without importing `weft_engine`, `Content`, `WorldMeta`, `world::Cube` or block registries. Prefer an off-screen target/capture test where the backend permits it. This will test the real reusable boundary before any large refactor.
