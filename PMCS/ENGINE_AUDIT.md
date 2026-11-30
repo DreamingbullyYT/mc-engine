@@ -119,3 +119,17 @@ These tests do not create a GPU device or window, so they are suitable as a firs
 The push-triggered workflow for run #9 (commit `55ed300f01625b507691b4007b2363dc47e4e92e`) has now successfully allocated a runner and started executing steps: job setup and checkout completed, and Linux native dependency installation was in progress when checked. This is the first observed run in this sequence to get past the previous pre-run runner-allocation failure. A follow-up run #10 for the corrected current `main` commit `c892a8b940431aed7126471e3c9b3c22db23ce76` was queued at the time of inspection.
 
 This is evidence that automatic push-triggered Actions can now start; it is **not yet evidence that Cargo metadata, compilation, or the new tests pass**. Keep M1 unchecked until the corrected commit's run completes successfully.
+
+## First runner-backed Cargo result (2026-12-01)
+
+Run #10 (commit `c892a8b940431aed7126471e3c9b3c22db23ce76`) successfully allocated a GitHub-hosted Ubuntu runner, checked out the repository, installed native Linux dependencies, installed Rust `1.100.1`, and restored the Cargo cache. The first actual Cargo command, `cargo metadata --locked --format-version 1`, failed with:
+
+```text
+error: cannot update the lock file .../engine/Cargo.lock because --locked was passed to prevent this
+```
+
+Therefore the first confirmed build blocker is **lockfile drift**: the committed `engine/Cargo.lock` needs to be regenerated from the current workspace manifests. The `cargo check` step was skipped, so no Rust source compilation result exists yet.
+
+For diagnosis, the workflow was temporarily changed to run metadata and workspace checking without `--locked`, and to print the generated lockfile diff. Once the resulting lockfile change is captured and committed, restore `--locked` for both commands. This temporary diagnostic workflow is not the final reproducible-CI configuration.
+
+Run #12 (commit `ca29e6b63b83344c3c34e5982fc631d47fed477e`) is currently executing the metadata step successfully and has moved on to `cargo check --workspace --all-targets`. Its final result and lockfile diff have not yet been collected. M1 remains incomplete.
