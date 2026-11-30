@@ -1,0 +1,28 @@
+# The engine's textures in a pack made from the player's own Minecraft (minecraft.rs).
+
+block/destroy_0 = block/destroy_stage_0
+block/destroy_1 = block/destroy_stage_1
+block/destroy_2 = block/destroy_stage_2
+block/destroy_3 = block/destroy_stage_3
+block/destroy_4 = block/destroy_stage_4
+block/destroy_5 = block/destroy_stage_5
+block/destroy_6 = block/destroy_stage_6
+block/destroy_7 = block/destroy_stage_7
+block/destroy_8 = block/destroy_stage_8
+block/destroy_9 = block/destroy_stage_9
+entity/player = entity/player/wide/steve crop 0 0 64 32
+environment/rain = environment/rain
+environment/snow = environment/snow
+particle/flame = particle/flame
+particle/bubble = particle/bubble
+particle/splash = particle/splash_0
+particle/drip = particle/drip_fall
+gui/effect = gui/sprites/hud/effect_background
+particle/effect_0 = particle/effect_0
+particle/effect_1 = particle/effect_1
+particle/effect_2 = particle/effect_2
+particle/effect_3 = particle/effect_3
+particle/effect_4 = particle/effect_4
+particle/effect_5 = particle/effect_5
+particle/effect_6 = particle/effect_6
+particle/effect_7 = particle/effect_7
