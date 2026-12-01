@@ -32,6 +32,7 @@ Do not remove or rewrite this upstream behavior as part of the shell. Preserve i
 - The first code slice creates and owns a winit window on `resumed`, drops it on `suspended`, and exits on a close request.
 - This is lifecycle/window scaffolding only: it does not draw or present a frame yet, and no APK is packaged.
 - The workspace and lockfile include the new crate. GitHub Actions run #23 (`46628318515`, commit `58d60bbc...`) completed successfully: Linux `cargo check --workspace --all-targets --locked` and renderer tests passed; Android `cargo check --workspace --all-targets --target aarch64-linux-android --locked` passed. This verifies compilation of the new crate in both CI jobs, not Android runtime behavior.
+- Added a minimal NativeActivity manifest at `android/AndroidManifest.xml` and an Android ARM64 debug-APK packaging job to the existing workflow. Run #24 (`46716140626`) is currently validating the APK build/package/sign path; do not mark the APK gate complete until the artifact is uploaded successfully.
 
 ## Minimal first slice
 
