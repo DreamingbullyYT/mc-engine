@@ -31,7 +31,7 @@ Do not remove or rewrite this upstream behavior as part of the shell. Preserve i
 - Added `engine/crates/android-shell` as a separate `weft_android_shell` cdylib package, with NativeActivity entrypoint wired through winit 0.30's `android-native-activity` integration.
 - The first code slice creates and owns a winit window on `resumed`, drops it on `suspended`, and exits on a close request.
 - This is lifecycle/window scaffolding only: it does not draw or present a frame yet, and no APK is packaged.
-- The workspace and lockfile now include the new crate. CI run #23 is validating this new crate for Linux and Android arm64; do not mark it verified until the run completes.
+- The workspace and lockfile include the new crate. GitHub Actions run #23 (`46628318515`, commit `58d60bbc...`) completed successfully: Linux `cargo check --workspace --all-targets --locked` and renderer tests passed; Android `cargo check --workspace --all-targets --target aarch64-linux-android --locked` passed. This verifies compilation of the new crate in both CI jobs, not Android runtime behavior.
 
 ## Minimal first slice
 
@@ -48,6 +48,7 @@ The first slice is a shell proof, not a finished editor, scene graph, or game ru
 
 - [x] Add `aarch64-linux-android` to CI and install a pinned Android NDK toolchain.
 - [x] First gate: `cargo check --workspace --all-targets --target aarch64-linux-android --locked` passed in GitHub Actions run #19, commit `55d7dc304bb0b1dc65c5b0da53921166adef1ba1` (job: Android ARM64 workspace check).
+- [x] Re-check after adding `weft_android_shell`: Linux workspace check and renderer tests, plus Android ARM64 workspace check, all passed in Actions run #23 (`46628318515`).
 - [ ] Next gate: build only `weft_android_shell` as a release `cdylib`, package it with the Android manifest/resources, and produce a signed or debug-signed APK.
 - [ ] Install and launch the APK on a physical Android device; verify Vulkan presentation, touch and lifecycle.
 - Record APK build success separately from install/launch/device tests. A cross-compilation pass is not proof of an APK or device runtime.
