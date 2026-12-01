@@ -23,8 +23,15 @@ Do not remove or rewrite this upstream behavior as part of the shell. Preserve i
 - The APK manifest points to this shell library.
 - The new shell must not depend on `weft_engine`, game content registries, game saves, `mods/base`, or `game.zip`.
 - Use `winit`'s Android NativeActivity integration. The current workspace pins winit 0.30; its Android glue is `android-activity 0.6`, enabled with the `android-native-activity` feature. Consume the re-exported activity type from winit to avoid a duplicate glue version.
-- Prefer the existing backend-neutral renderer, but do not assume the imported `weft_vulkan` backend is suitable for a neutral shell until its device requirements are audited. It currently has game-oriented descriptor-indexing and feature requirements, including a 65,536-texture bindless table. A minimal shell must not inherit unnecessary game GPU requirements.
+- The imported `weft_vulkan` and `weft_wgpu` backends are currently game-oriented: both require a 65,536-entry texture binding table and advanced descriptor/indexing features. Do not instantiate either for a neutral shell until a low-requirement presentation path or explicit backend capability profile exists. See `PMCS/ENGINE_AUDIT.md`.
 - Keep the existing `weft_android` crate unchanged as the imported game launcher/reference. The APK build selects only `weft_android_shell`, so the two `libmain.so` outputs are never linked together.
+
+## Current implementation slice
+
+- Added `engine/crates/android-shell` as a separate `weft_android_shell` cdylib package, with NativeActivity entrypoint wired through winit 0.30's `android-native-activity` integration.
+- The first code slice creates and owns a winit window on `resumed`, drops it on `suspended`, and exits on a close request.
+- This is lifecycle/window scaffolding only: it does not draw or present a frame yet, and no APK is packaged.
+- The workspace and lockfile now include the new crate. CI run #23 is validating this new crate for Linux and Android arm64; do not mark it verified until the run completes.
 
 ## Minimal first slice
 
