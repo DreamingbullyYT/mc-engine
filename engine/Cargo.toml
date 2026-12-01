@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/abi", "crates/noise", "crates/render", "crates/engine", "crates/sdk", "crates/android", "backends/vulkan", "backends/wgpu"]
+members = ["crates/abi", "crates/noise", "crates/render", "crates/engine", "crates/sdk", "crates/android", "crates/android-shell", "backends/vulkan", "backends/wgpu"]
 
 [workspace.package]
 version = "26.11.8"
