@@ -21,14 +21,15 @@ Do not remove or rewrite this upstream behavior as part of the shell. Preserve i
 - Add a new `weft_android_shell` crate under `engine/crates/android-shell`.
 - Its Android shared library is named `main` (`libmain.so`) for NativeActivity loading.
 - The APK manifest points to this shell library.
-- The new shell depends on `winit`, `weft_render`, and `weft_vulkan`; it does **not** depend on `weft_engine`, game content registries, game saves, `mods/base`, or `game.zip`.
-- Use `winit`'s Android NativeActivity integration and the existing backend-neutral renderer interface. Start with Vulkan on Android, matching the imported upstream Android path; capability/device validation remains mandatory.
+- The new shell must not depend on `weft_engine`, game content registries, game saves, `mods/base`, or `game.zip`.
+- Use `winit`'s Android NativeActivity integration. The current workspace pins winit 0.30; its Android glue is `android-activity 0.6`, enabled with the `android-native-activity` feature. Consume the re-exported activity type from winit to avoid a duplicate glue version.
+- Prefer the existing backend-neutral renderer, but do not assume the imported `weft_vulkan` backend is suitable for a neutral shell until its device requirements are audited. It currently has game-oriented descriptor-indexing and feature requirements, including a 65,536-texture bindless table. A minimal shell must not inherit unnecessary game GPU requirements.
 - Keep the existing `weft_android` crate unchanged as the imported game launcher/reference. The APK build selects only `weft_android_shell`, so the two `libmain.so` outputs are never linked together.
 
 ## Minimal first slice
 
 1. NativeActivity starts and creates a window.
-2. Vulkan backend attaches to the window and clears/presents a frame.
+2. A minimal renderer attaches to the Android window and clears/presents a frame.
 3. Draw a small neutral shell screen with Lab and Editor destinations.
 4. Touch selects a destination; back/navigation returns to the shell.
 5. Handle surface suspend/resume and resize without retaining a stale surface.
@@ -38,10 +39,11 @@ The first slice is a shell proof, not a finished editor, scene graph, or game ru
 
 ## Build and verification
 
-- Add `aarch64-linux-android` to CI and install a pinned Android NDK toolchain.
-- First gate: `cargo check --workspace --all-targets --target aarch64-linux-android --locked`.
-- Next gate: build only `weft_android_shell` as a release `cdylib`, package it with the Android manifest/resources, and produce a signed or debug-signed APK.
-- Record APK build success separately from install/launch/device tests. A Linux or cross-compilation pass is not proof of runtime surface lifecycle or Vulkan compatibility.
+- [x] Add `aarch64-linux-android` to CI and install a pinned Android NDK toolchain.
+- [x] First gate: `cargo check --workspace --all-targets --target aarch64-linux-android --locked` passed in GitHub Actions run #19, commit `55d7dc304bb0b1dc65c5b0da53921166adef1ba1` (job: Android ARM64 workspace check).
+- [ ] Next gate: build only `weft_android_shell` as a release `cdylib`, package it with the Android manifest/resources, and produce a signed or debug-signed APK.
+- [ ] Install and launch the APK on a physical Android device; verify Vulkan presentation, touch and lifecycle.
+- Record APK build success separately from install/launch/device tests. A cross-compilation pass is not proof of an APK or device runtime.
 - Do not claim Android complete until the APK is installed and launched on a physical Android device.
 
 ## Non-goals for M2
@@ -56,6 +58,6 @@ The first slice is a shell proof, not a finished editor, scene graph, or game ru
 
 - APK installs and opens without game assets/mods.
 - Lab and Editor entry destinations are reachable in the same app.
-- A frame is presented through the Vulkan backend.
+- A frame is presented through a suitable minimal backend.
 - App can background/resume and recreate the surface without a black-screen lockup.
 - Build and device evidence are linked in PMCS.
