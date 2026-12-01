@@ -1,0 +1,13 @@
+[package]
+name = "weft_android_shell"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# NativeActivity loads libmain.so. This crate is built separately from weft_android.
+[lib]
+name = "main"
+crate-type = ["cdylib"]
+
+[target.'cfg(target_os = "android")'.dependencies]
+winit = { workspace = true, features = ["android-native-activity"] }
