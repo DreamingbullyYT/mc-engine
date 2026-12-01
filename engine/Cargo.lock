@@ -5401,6 +5401,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "weft_android_shell"
+version = "26.11.8"
+dependencies = [
+ "winit",
+]
+
+[[package]]
 name = "weft_engine"
 version = "26.11.8"
 dependencies = [
