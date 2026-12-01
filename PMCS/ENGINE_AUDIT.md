@@ -173,3 +173,20 @@ A pinned-source comparison found 433/433 selected upstream workspace files prese
 - The imported engine remains game/voxel-oriented in app loop, world, physics, content registry and portions of ABI.
 - `weft_render` remains a low-level rendering API, not a complete general scene/rendering layer.
 - No Android APK or device test is established.
+
+
+## Android shell renderer compatibility finding (2026-12-01)
+
+The imported renderer backends cannot yet be assumed to support a small general-purpose shell on ordinary Android GPUs:
+
+- `weft_vulkan::VulkanBackend` requires Vulkan 1.1 plus descriptor-indexing/scalar-layout extensions and features, 16-bit storage, anisotropy, indirect-first-instance, and a 65,536-entry update-after-bind sampled-image table. Its error messages explicitly describe these as what the game needs.
+- `weft_wgpu::WgpuBackend` also requires texture-binding arrays, non-uniform indexing, immediates, indirect-first-instance, and a binding-array limit of at least 65,536.
+- These are valid constraints for the imported game renderer, but they are excessive assumptions for a neutral Lab/Editor shell that initially only needs a clear/present path.
+
+Therefore M2 must not blindly instantiate either existing backend for its first shell frame. The newly added `weft_android_shell` currently implements only the NativeActivity/winit lifecycle and window ownership. The next renderer step must choose a genuinely minimal presentation path or refactor backend capabilities behind explicit profiles without breaking the existing game path.
+
+## Android cross-compilation evidence (2026-12-01)
+
+GitHub Actions run #19, commit `55d7dc304bb0b1dc65c5b0da53921166adef1ba1`, passed the Linux workspace check and the Android arm64 workspace cross-check:
+`cargo check --workspace --all-targets --target aarch64-linux-android --locked`.
+This is a cross-compilation result only; it is not an APK, Vulkan runtime, or device test.
