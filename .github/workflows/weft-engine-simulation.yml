@@ -102,3 +102,71 @@ jobs:
       - name: Check Android ARM64 workspace
         working-directory: engine
         run: cargo check --workspace --all-targets --target aarch64-linux-android --locked
+
+  android-apk-build:
+    name: Android ARM64 debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Locate Android SDK tools
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMANAGER="$(find "$SDK/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          "$SDKMANAGER" --version
+
+      - name: Install Android SDK and NDK
+        run: |
+          yes | "$ANDROID_SDKMANAGER" --licenses
+          "$ANDROID_SDKMANAGER" --install "ndk;27.2.12479018" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Install Rust Android target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Configure Android NDK linker
+        run: |
+          NDK="$ANDROID_HOME/ndk/27.2.12479018"
+          TOOLCHAIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          echo "ANDROID_NDK_HOME=$NDK" >> "$GITHUB_ENV"
+          echo "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$TOOLCHAIN/aarch64-linux-android26-clang" >> "$GITHUB_ENV"
+          echo "CC_aarch64_linux_android=$TOOLCHAIN/aarch64-linux-android26-clang" >> "$GITHUB_ENV"
+          echo "CXX_aarch64_linux_android=$TOOLCHAIN/aarch64-linux-android26-clang++" >> "$GITHUB_ENV"
+          echo "AR_aarch64_linux_android=$TOOLCHAIN/llvm-ar" >> "$GITHUB_ENV"
+
+      - name: Build neutral NativeActivity library
+        working-directory: engine
+        run: cargo build -p weft_android_shell --release --target aarch64-linux-android --locked
+
+      - name: Package and debug-sign APK
+        run: |
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          mkdir -p apk/lib/arm64-v8a
+          cp engine/target/aarch64-linux-android/release/libmain.so apk/lib/arm64-v8a/
+          "$BUILD_TOOLS/aapt" package -f \
+            -M android/AndroidManifest.xml \
+            -I "$ANDROID_HOME/platforms/android-35/android.jar" \
+            -F weft-engine-arm64-unsigned.apk
+          (cd apk && zip -q -r ../weft-engine-arm64-unsigned.apk lib)
+          "$BUILD_TOOLS/zipalign" -f 4 weft-engine-arm64-unsigned.apk weft-engine-arm64-aligned.apk
+          keytool -genkeypair -keystore debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -dname "CN=Android Debug,O=Android,C=US" \
+            -keyalg RSA -keysize 2048 -validity 10000
+          "$BUILD_TOOLS/apksigner" sign --ks debug.keystore --ks-pass pass:android \
+            --key-pass pass:android --out weft-engine-arm64-debug.apk weft-engine-arm64-aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --verbose weft-engine-arm64-debug.apk
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: weft-engine-arm64-debug-apk
+          path: weft-engine-arm64-debug.apk
+          if-no-files-found: error
+          retention-days: 14
